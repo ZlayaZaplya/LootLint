@@ -71,7 +71,7 @@ For the [renamed item example](../examples/renamed-items.json), the report is
 
 ```json
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "errors": [
     {
       "code": "UNKNOWN",
@@ -81,3 +81,28 @@ For the [renamed item example](../examples/renamed-items.json), the report is
   ]
 }
 ```
+
+## Analysis and simulation
+
+```sh
+python lootlint.py examples/good/items.json examples/good/tables.json --analyze
+python lootlint.py examples/good/items.json examples/good/tables.json --simulate 100000 --seed 42 --json
+```
+
+- `--analyze` computes a distribution for each valid table without sampling.
+- `--simulate N` includes analysis and makes N independent draws **per table**, with replacement. N must be a positive integer. Work grows with N and the number of tables.
+- `--seed K` takes an integer and requires simulation. Keep the same input order, seed, Python and LootLint versions to repeat a run. One random stream is shared across tables.
+- `--json` adds an `analysis` array only when a requested analysis succeeds. Validation alone keeps the original output shape.
+
+Each draw selects exactly one entry. An entry's probability is its weight divided by the sum of weights. Its expected units per draw equal that probability times count. Repeated item IDs across reward entries are grouped in first-seen order, summing probabilities and expected units. Counts are applied after selection.
+
+| Report field | Meaning |
+| --- | --- |
+| table | Table ID |
+| expected_value | Sum of expected units times unit price over all items, per draw |
+| missing_prices | Referenced IDs without a price |
+| rewards | One row per distinct item with item, probability (0–1) and expected_units |
+| draws, mean_value | Simulation size and sampled average value per draw |
+| hits, units, frequency | Per item, draws won, total units awarded and hits divided by draws |
+
+Simulation-only fields are absent in analytical mode. Missing prices make both monetary metrics unavailable for the affected table (`null` in JSON, `N/A` in text). A price of zero is valid. No opening cost is deducted. If a calculated result exceeds the supported floating-point range, the command returns `RANGE` and status 1. Nested tables, pity timers and multiple independent rolls per opening are not modeled.

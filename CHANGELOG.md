@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Calculate per-item odds, expected quantities and value per draw with `--analyze`.
+- Simulate independent draws per table with `--simulate N` and optional `--seed`.
+- Include results in text or JSON, grouping repeated rewards and identifying missing prices.
+- Extend the Windows demo with 100,000 draws. Existing validation commands continue to work.
+
 ## 0.1.0
 
 - Validate flat weighted loot tables against item catalogs in JSON or optional YAML.

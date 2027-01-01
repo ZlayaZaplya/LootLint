@@ -6,6 +6,24 @@
 
 **[Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)** · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## What is a garage opening worth?
+
+Run these commands from the repository root with Python 3.10+ ([setup](#try-a-broken-drop)).
+
+```sh
+python lootlint.py examples/good/items.json examples/good/tables.json --analyze
+python lootlint.py examples/good/items.json examples/good/tables.json --simulate 1000000 --seed 42
+```
+
+| Reward | Chance | Value when drawn | Contribution per draw |
+| --- | ---: | ---: | ---: |
+| 1 radio | 25% | 120 | 30 |
+| 2 wrenches | 75% | 60 | 45 |
+
+**Expected value per opening is 75.** A million simulated draws with seed 42 on Python 3.12 gave 75.03822. Change a weight or quantity and run again to compare the prediction with the sample.
+
+[Analysis fields, missing prices and reproducible simulations](docs/reference.md#analysis-and-simulation)
+
 ## Try a broken drop
 
 A designer renamed a wrench to a hammer in the catalog. The garage still awards a wrench. Both files are valid JSON, but the reward points to an item that no longer exists.
@@ -53,7 +71,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
 ```json
-{"version": "0.1.0", "errors": []}
+{"version": "0.2.0", "errors": []}
 ```
 
 | If you need… | Use |
@@ -63,7 +81,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 | YAML or an installed command | [Local installation](docs/reference.md#installation) |
 | A build check | [Exit codes and automation](docs/reference.md#automation) |
 
-Version 0.1.0 validates flat, weighted tables. It does not simulate drops, evaluate game balance or read engine-specific assets directly.
+LootLint supports flat weighted tables. Export engine-specific assets before checking them.
 
 ## Help improve LootLint
 
