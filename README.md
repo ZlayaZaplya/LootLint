@@ -2,13 +2,15 @@
 
 ![LootLint checks an item catalog against a loot table](docs/lootlint.svg)
 
-**Catch broken rewards before players open a chest.** LootLint is a Python command-line tool for checking item IDs, prices, drop weights and quantities across two local files. It runs offline with the Python standard library for JSON. YAML support is optional.
+**Catch broken rewards before players open a chest.** Check item IDs, prices, drop weights and quantities in your browser or with the Python CLI. The browser accepts JSON. The CLI also supports YAML with an optional dependency.
 
-**[Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)** · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Try LootLint in your browser →](https://zlayazaplya.github.io/LootLint/)** · [Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ## Browser simulator · 0.3.0
 
-**[Download the project](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)**, extract it and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
+[Open the simulator](https://zlayazaplya.github.io/LootLint/) and select **Run simulation** to try 100,000 openings. Your files stay on your device.
+
+For offline use, **[download the project](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)**, extract it and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
 
 1. Run the five-item demo or drop [items.json](examples/good/items.json) and [tables.json](examples/good/tables.json) together.
 2. Select a table, edit counts and weights, then select a chart segment to inspect its contribution.
