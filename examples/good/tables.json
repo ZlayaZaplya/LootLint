@@ -1,0 +1,6 @@
+[
+  {"id": "garage", "entries": [
+    {"item": "radio", "weight": 1},
+    {"item": "wrench", "weight": 3, "count": 2}
+  ]}
+]
