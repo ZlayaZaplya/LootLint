@@ -71,7 +71,7 @@ For the [renamed item example](../examples/renamed-items.json), the report is
 
 ```json
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "errors": [
     {
       "code": "UNKNOWN",

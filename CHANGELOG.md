@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add an offline English and Russian browser editor in docs/index.html.
+- Inspect probabilities and value contributions, simulate the selected table and export JSON.
+- Import two JSON arrays or a saved project. Preserve the Python CLI for YAML and automation.
+
 ## 0.2.0
 
 - Calculate per-item odds, expected quantities and value per draw with `--analyze`.

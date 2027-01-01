@@ -6,6 +6,16 @@
 
 **[Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)** · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
+## Browser simulator · 0.3.0
+
+**[Download the project](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)**, extract it and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
+
+1. Run the five-item demo or drop [items.json](examples/good/items.json) and [tables.json](examples/good/tables.json) together.
+2. Select a table, edit counts and weights, then select a chart segment to inspect its contribution.
+3. Simulate up to one million openings of the selected table. Save the project to continue editing later or download the report.
+
+[Browser guide and GitHub Pages setup](docs/browser.md) · [Инструкция для браузера](START-RU.md#браузер)
+
 ## What is a garage opening worth?
 
 Run these commands from the repository root with Python 3.10+ ([setup](#try-a-broken-drop)).
@@ -71,7 +81,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
 ```json
-{"version": "0.2.0", "errors": []}
+{"version": "0.3.0", "errors": []}
 ```
 
 | If you need… | Use |
