@@ -1,20 +1,44 @@
-# Первый запуск в Windows
+# LootLint для Windows
 
-Распакуй архив. Для демо нужен Python 3.10 или новее. Открой DEMO.cmd двойным щелчком. Первая проверка должна найти пять ошибок, вторая должна вывести OK. Если Windows не находит Python, установи его с https://www.python.org/downloads/windows/ и повтори запуск.
+[English](README.md) · [Форматы данных и коды ошибок](docs/reference.md)
 
-Сравни папки examples/broken и examples/good. В первой папке у ключа по ошибке стоит идентификатор радиоприёмника, поэтому сразу две проблемы исчезнут, если заменить второй radio на wrench в items.json. Исправь также цену, вес и количество. Запусти демо ещё раз. Чтобы сохранить исходное демо, экспериментируй на копии папки вне проекта.
+LootLint проверяет, существуют ли предметы, которые игра выдаёт в награду. Для JSON достаточно Python 3.10 или новее. Данные остаются на компьютере.
 
-## Проверка своих данных
+## Запуск двойным щелчком
 
-В папке проекта открой PowerShell. Скопируй свои файлы в отдельную папку data и выполни команду
+1. [Скачай ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip) и распакуй его.
+2. Открой папку с файлом `DEMO.cmd` и дважды щёлкни по нему. Если Windows не находит Python, [установи Python](https://www.python.org/downloads/windows/) и повтори запуск.
+3. В первой проверке программа покажет пять ошибок. Во второй появится `OK`. Демо по очереди проверяет два набора данных и не изменяет файлы.
 
-    py lootlint.py data/items.json data/tables.json
+## Откуда взялись пять ошибок
 
-Для отчёта в формате JSON добавь в конце --json. Нумерация начинается с нуля. Например, tables[0].entries[1].item указывает на предмет во второй награде первой таблицы.
+В [каталоге с ошибками](examples/broken/items.json) гаечному ключу по ошибке присвоили идентификатор радиоприёмника. В результате `radio` встречается дважды, а награда `wrench` ссылается на отсутствующий предмет. Ещё три ошибки связаны с отрицательной ценой, нулевым весом и отрицательным количеством.
 
-Для YAML установи дополнительную зависимость и проверь пример
+Сравни [исходные награды](examples/broken/tables.json) с [исправленными](examples/good/tables.json). Вес определяет относительную вероятность выпадения, а количество показывает, сколько единиц предмета получит игрок.
 
-    py -m pip install ".[yaml]"
-    py lootlint.py examples/good/items.json examples/good/tables.yaml
+## Как проверить свои файлы
 
-Подробнее о структуре файлов читай в [README](README.md).
+Открой PowerShell в папке проекта. Сначала попробуй пример с одной ошибкой.
+
+```powershell
+py lootlint.py examples/renamed-items.json examples/good/tables.json
+```
+
+Путь `tables[0].entries[1].item` указывает на поле предмета во второй награде первой таблицы. Нумерация начинается с нуля. В этом примере в каталоге вместо ключа указан молоток. Проверь исправленный каталог.
+
+```powershell
+py lootlint.py examples/good/items.json examples/good/tables.json
+```
+
+Создай папку `data` рядом с программой и помести туда свой каталог `items.json` и таблицы `tables.json`. За образец возьми [каталог](examples/good/items.json) и [таблицы](examples/good/tables.json). Для отчёта в формате JSON выполни команду
+
+```powershell
+py lootlint.py data/items.json data/tables.json --json
+```
+
+Для поддержки YAML установи дополнительную зависимость и запусти пример
+
+```powershell
+py -m pip install ".[yaml]"
+py lootlint.py examples/good/items.json examples/good/tables.yaml
+```

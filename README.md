@@ -1,51 +1,70 @@
 # LootLint
 
-[Запуск на Windows (русский)](START-RU.md)
+![LootLint checks an item catalog against a loot table](docs/lootlint.svg)
 
-Catch broken rewards before they reach players. LootLint checks two local files, an item catalog and a collection of weighted loot tables. No account, network service or game engine required.
+**Catch broken rewards before players open a chest.** LootLint is a Python command-line tool for checking item IDs, prices, drop weights and quantities across two local files. It runs offline with the Python standard library for JSON. YAML support is optional.
 
-## Try it in 30 seconds
+**[Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)** · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-From this directory, with Python 3.10+ (Windows users can substitute `py` for `python`):
+## Try a broken drop
+
+A designer renamed a wrench to a hammer in the catalog. The garage still awards a wrench. Both files are valid JSON, but the reward points to an item that no longer exists.
+
+![LootLint reports UNKNOWN in the second reward. Restoring the wrench ID in the catalog makes the check pass.](docs/demo.svg)
+
+With **Python 3.10+**, open a terminal in the extracted folder or clone the repository.
 
 ```sh
-python lootlint.py examples/broken/items.json examples/broken/tables.json
+git clone https://github.com/ZlayaZaplya/LootLint.git
+cd LootLint
+```
+
+Run this command first. It deliberately exits with code 1.
+
+```sh
+python lootlint.py examples/renamed-items.json examples/good/tables.json
+```
+
+```text
+UNKNOWN tables[0].entries[1].item: item 'wrench' missing from catalog
+1 error(s)
+```
+
+The indices start at zero. Look at the **second reward in the first table**. If the wrench is still the intended reward, restore its ID in the catalog. If the rename was intentional, update the reward instead.
+
+Check the corrected catalog against the same table.
+
+```sh
 python lootlint.py examples/good/items.json examples/good/tables.json
 ```
 
-The first run deliberately fails with five diagnostics. For example,
-`UNKNOWN tables[0].entries[1].item: item 'wrench' missing from catalog`
-means the second reward in the first table refers to a missing item. Compare the two catalogs before deleting the reward. Here the second item was accidentally assigned the same ID as the first.
-
-## Use your data
-
-Supply two UTF-8 arrays in this order. Match the field names below or export from your engine into this format. Extra fields are ignored.
-
-**items.json**
-
-```json
-[{"id":"coin","price":1},{"id":"key"}]
+```text
+OK: 2 items, 1 tables
 ```
 
-**tables.json**
+On Windows, use `py` in place of `python`. For a second demo, double-click [DEMO.cmd](DEMO.cmd) after extracting the ZIP. It shows five errors and then a passing run.
 
-```json
-[{"id":"chest","entries":[{"item":"coin","weight":4,"count":10},{"item":"key","weight":1}]}]
-```
+## Check your game
 
-Each list must have at least one record. IDs are case-sensitive strings with no surrounding whitespace, unique within each file. Price is optional and non-negative. Every entry needs an existing item and a positive relative weight. The weights above give an 80% chance of ten coins and a 20% chance of one key for a single weighted draw. Count defaults to one and must be a positive integer. Repeated JSON and YAML keys are rejected. Quote YAML IDs such as "on" and "001" to preserve strings.
-
-## Install locally and automate
+Export two UTF-8 arrays in the [documented format](docs/reference.md). Pass the catalog first, then the loot tables. LootLint reads the files without modifying them.
 
 ```sh
-python -m pip install ".[yaml]"
-lootlint examples/good/items.json examples/good/tables.yaml --json
+python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
-For JSON alone use `python -m pip install .` or run the source directly. Add the validation command to your build after installing LootLint. Exit codes are 0 for success, 1 for data errors and 2 for a file, parsing or usage error. The JSON report includes version and errors with code, zero-based path and message. Argument parsing errors go to stderr.
+```json
+{"version": "0.1.0", "errors": []}
+```
 
-## Contribute
+| If you need… | Use |
+| --- | --- |
+| A minimal JSON example | [Catalog](examples/good/items.json) and [tables](examples/good/tables.json) |
+| Several mistakes to debug | [Broken catalog](examples/broken/items.json) and [broken tables](examples/broken/tables.json) |
+| YAML or an installed command | [Local installation](docs/reference.md#installation) |
+| A build check | [Exit codes and automation](docs/reference.md#automation) |
 
-Run `python -m unittest -v` from the root. Include a minimal synthetic example and expected result with an issue. Please omit private game assets. For new rules add a passing case and a failing case. The included GitHub Actions workflow tests this repository on Linux and Windows.
+Version 0.1.0 validates flat, weighted tables. It does not simulate drops, evaluate game balance or read engine-specific assets directly.
 
-Scope for 0.1.0 is flat loot tables. Nested drops, game-specific exports and economy simulation are outside this release. MIT licensed.
+## Help improve LootLint
+
+[Report a problem](https://github.com/ZlayaZaplya/LootLint/issues/new/choose) with a small fictional example, or [suggest a validation rule](CONTRIBUTING.md). See the [test workflow](.github/workflows/check.yml) and [change history](CHANGELOG.md).

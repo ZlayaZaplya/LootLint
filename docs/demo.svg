@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="262" viewBox="0 0 960 262">
+<title>Fix a missing item reference</title>
+<style>
+text{font:22px monospace;fill:#edf4ff}
+.label{font:bold 17px monospace;letter-spacing:2px;fill:#99b6d4}
+.ok{fill:#50efbd}.error{fill:#ffab87}
+@media (prefers-reduced-motion:no-preference){
+#fix{animation:show 7s infinite}#pass{animation:show 7s 1.2s infinite}
+@keyframes show{0%,18%{opacity:.22}27%,90%{opacity:1}100%{opacity:.22}}
+}
+</style>
+<rect width="960" height="262" rx="16" fill="#101c2e"/>
+<text x="30" y="39" class="label">01 / TABLES.JSON</text>
+<text x="30" y="79"><tspan class="error">UNKNOWN</tspan> tables[0].entries[1].item: item 'wrench' missing from catalog</text>
+<g id="fix">
+<text x="30" y="126" class="label">02 / ITEMS.JSON</text>
+<text x="30" y="165" class="error">− {"id": "hammer", "price": 30}</text>
+<text x="486" y="165" class="ok">+ {"id": "wrench", "price": 30}</text>
+</g>
+<g id="pass"><rect x="22" y="193" width="916" height="50" rx="7" fill="#113738"/>
+<text x="38" y="226" class="ok">OK: 2 items, 1 tables</text>
+<text x="772" y="225" class="label">EXIT CODE 0</text></g></svg>

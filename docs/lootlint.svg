@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-labelledby="title desc">
+<title id="title">LootLint</title>
+<desc id="desc">An item catalog and a loot table pass through the validator. Both inputs are valid.</desc>
+<defs>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#294058"/></pattern>
+  <linearGradient id="bg"><stop stop-color="#101827"/><stop offset="1" stop-color="#10263a"/></linearGradient>
+</defs>
+<rect width="960" height="220" rx="20" fill="url(#bg)"/>
+<rect x="488" width="462" height="220" fill="url(#dots)"/>
+<g transform="translate(39 54) scale(4)" shape-rendering="crispEdges">
+  <path fill="#06101c" d="M0 6h3V3h3V0h20v3h3v3h3v21H0z"/>
+  <path fill="#ffb648" d="M2 7h3V4h3V2h16v2h3v3h3v5H2zM2 14h28v11H2z"/>
+  <path fill="#995126" d="M6 15h20v8H6zM6 7h20v4H6z"/>
+  <path fill="#ffdc86" d="M8 2h16v2H8zM2 7h3v4H2zM2 14h3v9H2z"/>
+  <path fill="#401f24" d="M12 10h8v8h-8z"/><path fill="#fff2b6" d="M14 12h4v4h-4z"/>
+  <path fill="#081724" d="M20 16h14v14H20z"/><path fill="#50efbd" d="M21 17h12v12H21z"/>
+  <path stroke="#082139" stroke-width="2" fill="none" d="m23 23 3 3 5-6"/>
+</g>
+<g font-family="Arial, sans-serif">
+<text x="204" y="118" font-size="70" letter-spacing="-3" font-weight="bold" fill="#f4f8ff">Loot<tspan fill="#50efbd">Lint</tspan></text>
+<text x="207" y="155" font-size="21" fill="#bed2e8">Loot table validator</text>
+</g>
+<path d="M703 73h33v74h-33M736 110h49m-9-8 9 8-9 8" fill="none" stroke="#76b7dd" stroke-width="3"/>
+<g fill="#132e43" stroke="#49809c" stroke-width="2">
+<rect x="526" y="49" width="177" height="48" rx="9"/><rect x="526" y="123" width="177" height="48" rx="9"/>
+<rect x="800" y="82" width="109" height="56" rx="9" fill="#0c403e" stroke="#50efbd"/>
+</g>
+<g font-family="monospace" text-anchor="middle" font-size="21" fill="#e7f3ff">
+<text x="614" y="80">items.json</text><text x="614" y="154">tables.json</text>
+<text x="855" y="118" font-weight="bold" fill="#50efbd">OK</text>
+</g></svg>
