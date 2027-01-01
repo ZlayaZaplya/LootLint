@@ -2,11 +2,26 @@
 
 ![LootLint checks an item catalog against a loot table](docs/lootlint.svg)
 
-**Catch broken rewards before players open a chest.** Check item IDs, prices, drop weights and quantities in your browser or with the Python CLI. The browser accepts JSON. The CLI also supports YAML with an optional dependency.
+**Find balance changes before players do.** Compare two versions of your loot tables, trace nested rewards and check whether buying materials, crafting an item and selling it earns currency. Run a browser audit locally or automate the same checks with Node.js. The Python CLI handles flat JSON and YAML tables.
 
-**[Try LootLint in your browser →](https://zlayazaplya.github.io/LootLint/)** · [Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Open Economy Audit →](https://zlayazaplya.github.io/LootLint/audit.html)** · **[Try LootLint in your browser →](https://zlayazaplya.github.io/LootLint/)** · [Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## Browser simulator · 0.3.0
+## Economy audit · 0.4.0
+
+The [interactive example](https://zlayazaplya.github.io/LootLint/audit.html) compares two fictional releases.
+
+| Chest metric | Before | After |
+| --- | ---: | ---: |
+| Ring chance | 12.5% | 25% |
+| Mean openings to first ring | 8 | 4 |
+| Expected reward value | 5.75 | 8.50 |
+| Profit per crafted ring sold | −3 | +9 |
+
+Buy four ore for 12, spend 3 on crafting fees and sell the ring for 24. The audit shows the full chain so you can check whether that margin is intentional.
+
+[Audit guide and CI command](docs/audit.md) · [Before JSON](examples/audit/before.json) · [After JSON](examples/audit/after.json)
+
+## Browser simulator · 0.4.0
 
 [Open the simulator](https://zlayazaplya.github.io/LootLint/) and select **Run simulation** to try 100,000 openings. Your files stay on your device.
 
@@ -83,7 +98,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
 ```json
-{"version": "0.3.0", "errors": []}
+{"version": "0.4.0", "errors": []}
 ```
 
 | If you need… | Use |

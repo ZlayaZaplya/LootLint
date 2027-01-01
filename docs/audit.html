@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LootLint · Economy audit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111c;color:#edf4ff;font:15px/1.5 system-ui,sans-serif;--mint:#54eabb;--line:#2a384c;--soft:#a5b7cd;color-scheme:dark}
+main,nav{max-width:1180px;padding:0 4%;margin:auto}header{background:#101827;border-bottom:1px solid var(--line)}
+nav,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{padding-block:15px}.brand{font-size:23px;font-weight:800;letter-spacing:-1px}.brand span,a{color:var(--mint)}a{text-decoration:none}a:hover{text-decoration:underline}small,.hint,footer{font-size:13px;color:var(--soft)}small{font-weight:500;letter-spacing:0;margin-left:10px}
+button,input,textarea,select{background:#172438;color:inherit;font:inherit;border:1px solid #394960;border-radius:9px;padding:9px 13px}button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}.primary{background:var(--mint);color:#08231d;font-weight:750}.primary:hover{background:#86f5d6}h1{font-size:clamp(28px,4vw,36px);letter-spacing:-1px;margin:0}h2{font-size:18px;margin:0}p{margin:6px 0}.intro{margin:28px 0 20px}
+.dual,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}.panel,.stats div{padding:18px;background:#121d2d;border:1px solid var(--line);border-radius:15px}.stats strong{display:block;font:600 27px/1.5 monospace;color:var(--mint)}
+.panel{margin-bottom:14px}.dual .panel{margin:0}.panel button,nav button{font-size:13px;padding:6px 12px}.filename{display:block;overflow-wrap:anywhere;margin-top:8px;color:#a6c5f9;font:14px monospace}summary{color:var(--soft);font-size:13px;margin-top:10px}textarea{width:100%;margin-top:8px;resize:vertical;font:13px/1.4 monospace;background:#0b1421}
+.controls{margin:14px 0}input[type=number]{width:90px}label{color:var(--soft)}.alert{border-left:3px solid #ffbd62;padding:8px 14px;background:#201f24;margin-top:12px;overflow-wrap:anywhere}.error{border-color:#ff867c;background:#291c25}.info{border-color:#83aeff;background:#15263b}.alert p{font-size:14px;color:#c5d5e7}.alert b{color:#ffce85}.info b{color:#9bc3ff}.error b,#error{color:#ff9692}#error{overflow-wrap:anywhere}.scroll{overflow:auto;max-height:430px}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;text-align:right;font-variant-numeric:tabular-nums}th,td{font-size:14px;border-bottom:1px solid var(--line);padding:10px 12px}th{color:var(--soft);font-size:12px;background:#121d2d;position:sticky;top:0}th:first-child,td:first-child{text-align:left;padding-left:0}tr.flag td:last-child{color:#ffbd62;font-weight:bold}td:first-child{max-width:320px;overflow-wrap:anywhere;white-space:normal}footer{margin:22px 0 40px}#alerts{max-height:370px;overflow:auto}select{max-width:100%}.drag{outline:2px solid var(--mint)}
+@media(max-width:680px){.dual{grid-template-columns:1fr}.stats{gap:6px}.stats div{padding:10px}.panel{padding:12px}.stats strong{font-size:21px}nav .actions{gap:9px}small{display:none}.actions{gap:7px}.intro{margin:18px 0}button{font-size:14px}}
+</style>
+<header><nav><div class="brand">Loot<span>Lint</span><small>v0.4.0</small></div><div class="actions"><a href="index.html" data-t="Drop simulator|Симулятор"></a><button id="lang">RU</button><a href="https://github.com/ZlayaZaplya/LootLint/blob/main/docs/audit.md" data-t="Guide ↗|Справка ↗"></a></div></nav></header>
+<main>
+<div class="intro row"><div><h1 data-t="Economy audit|Аудит экономики"></h1><p class="hint" data-t="Compare releases, follow nested drops and trace profitable trades.|Сравнивай версии, проверяй вложенные награды и прибыльные сделки."></p></div><div class="actions"><button id="demo" data-t="Load demo|Пример"></button><button id="export" data-t="↓ Report|↓ Отчёт"></button></div></div>
+<div class="dual" id="inputs"></div>
+<div class="controls row"><label><span data-t="Flag changes from (%)|Порог изменений (%)"></span> <input type="number" id="threshold" min="0" step="any" value="20"></label>
+<div class="actions"><button id="clear" data-t="Clear baseline|Убрать старую версию"></button><button id="run" class="primary" data-t="Run audit →|Проверить →"></button></div></div>
+<p class="hint" data-t="Drop one project JSON onto each card or edit the data below its name. For a single project, clear the baseline. All checks run locally.|Перетащи JSON проекта на каждую карточку или разверни редактор под именем файла. Для проверки одного проекта убери старую версию. Данные остаются на устройстве."></p>
+<p role="alert" id="error"></p>
+<section id="report" hidden>
+<div class="stats" id="stats"></div>
+<article class="panel"><h2 data-t="Findings|Результаты проверки"></h2><div id="alerts"></div></article>
+<article class="panel" id="diff"><div class="row"><h2 data-t="Balance changes|Изменения баланса"></h2><label><input id="only" type="checkbox"> <span data-t="Flagged only|Только отмеченные"></span></label></div><div class="scroll" id="changes"></div></article>
+<article class="panel"><h2 data-t="Value per opening|Стоимость за открытие"></h2><div class="scroll" id="values"></div></article>
+<article class="panel"><div class="row"><h2 data-t="Effective drop chances|Итоговые шансы"></h2><select id="table" aria-label="Table"></select></div><div id="odds" class="scroll"></div></article>
+</section>
+<footer data-t="Trade estimates assume repeatable purchases and sales. Check limits, cooldowns and fees in your game. A dash means insufficient data.|Расчёт сделок предполагает повторные покупки и продажи. Учитывай лимиты, задержки и комиссии в игре. Прочерк означает, что данных недостаточно."></footer>
+</main>
+<script src="audit.js"></script>
+<script>
+'use strict';
+let ru=false, report=null, dirty=false;
+const $=id=>document.getElementById(id);
+const tr=s=>s.split('|')[ru?1:0];
+const num=x=>x==null?'—':x.toLocaleString(ru?'ru-RU':'en-US',{maximumSignificantDigits:7});
+const pct=x=>num(100*x)+'%';
+const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const examples=[{"items": [{"id": "ore", "price": 3, "buy": 3, "sell": 2}, {"id": "bar", "price": 8, "sell": 6}, {"id": "ring", "price": 20, "sell": 12}], "roots": ["chest"], "tables": [{"id": "chest", "cost": 9, "entries": [{"item": "ore", "weight": 3}, {"table": "rare", "weight": 1}]}, {"id": "rare", "entries": [{"item": "bar", "weight": 1}, {"item": "ring", "weight": 1}]}], "recipes": [{"id": "forge", "inputs": {"bar": 2}, "output": "ring", "fee": 1}, {"id": "smelt", "inputs": {"ore": 2}, "output": "bar", "fee": 1}]}, {"items": [{"id": "ore", "price": 3, "buy": 3, "sell": 2}, {"id": "bar", "price": 8, "sell": 6}, {"id": "ring", "price": 20, "sell": 24}], "roots": ["chest"], "tables": [{"id": "chest", "cost": 9, "entries": [{"item": "ore", "weight": 3}, {"table": "rare", "weight": 3}]}, {"id": "rare", "entries": [{"item": "bar", "weight": 1}, {"item": "ring", "weight": 1}]}], "recipes": [{"id": "forge", "inputs": {"bar": 2}, "output": "ring", "fee": 1}, {"id": "smelt", "inputs": {"ore": 2}, "output": "bar", "fee": 1}]}];
+const labels={expected_value:'Value|Стоимость',opening_cost:'Cost|Цена открытия',net:'Net resale|Чистая выручка',probability:'Chance|Шанс',expected_units:'Units per draw|Штук за раз'};
+function invalidate(){
+ report=null;dirty=true;$('report').hidden=true;$('export').disabled=true;$('error').textContent='';
+}
+for(const id of ['baseline','current']){
+ const panel=make('article',null,'panel'),row=make('div',null,'row'),heading=make('h2'),pick=make('button');
+ heading.dataset.t=id==='baseline'?'Before · optional|До · необязательно':'After · current|После · текущая';
+ pick.dataset.t='Choose JSON|Выбрать JSON';
+ const input=make('input');input.type='file';input.accept='.json';input.hidden=true;
+ const filename=make('span',null,'filename');filename.id=id+'File';
+ const details=make('details'),summary=make('summary'),editor=make('textarea');
+ summary.dataset.t='Edit JSON|Редактировать JSON';editor.id=id;editor.rows=12;editor.spellcheck=false;editor.setAttribute('aria-label',id+' JSON');
+ details.append(summary,editor);row.append(heading,pick);panel.append(row,input,filename,details);$('inputs').append(panel);
+ async function read(files){
+  if(!files.length)return;
+  invalidate();
+  try{
+   if(files.length!==1||files[0].size>2000000)throw Error(tr('One JSON file up to 2 MB|Один JSON до 2 МБ'));
+   const raw=(await files[0].text()).replace(/^\uFEFF/,'');
+   JSON.parse(raw);editor.value=raw;filename.textContent=files[0].name;
+   if(id==='current' && $('baselineFile').dataset.demo==='1')clearBase();
+   filename.dataset.demo='';
+  }catch(e){$('error').textContent=e.message}
+ }
+ pick.onclick=()=>input.click();input.onchange=()=>{read([...input.files]);input.value=''};
+ panel.ondragover=e=>{e.preventDefault();panel.classList.add('drag')};
+ panel.ondragleave=()=>panel.classList.remove('drag');
+ panel.ondrop=e=>{e.preventDefault();panel.classList.remove('drag');read([...e.dataTransfer.files])};
+ editor.oninput=()=>{filename.dataset.demo='';filename.textContent='JSON';invalidate()};
+}
+function clearBase(){$('baseline').value='';$('baselineFile').textContent='—';$('baselineFile').dataset.demo='';invalidate()}
+$('clear').onclick=clearBase;$('threshold').oninput=invalidate;
+function grid(id,headers,rows){
+ const table=make('table'),head=make('tr');
+ for(const name of headers)head.append(make('th',tr(name)));
+ table.append(head);
+ for(const {cells,flagged} of rows){
+  const row=make('tr',null,flagged?'flag':'');
+  for(const cell of cells)row.append(make('td',cell));
+  table.append(row);
+ }
+ $(id).replaceChildren(rows.length?table:make('p',tr('No results|Нет результатов'),'hint'));
+}
+function odds(){
+ const t=report.tables[$('table').selectedIndex];
+ grid('odds',['Item|Предмет','Chance|Шанс','Units per draw|Штук за раз','Mean draws to first hit|В среднем до выпадения'],
+ (t?.rewards||[]).map(r=>({cells:[r.item,pct(r.probability),num(r.expected_units),num(1/r.probability)]})));
+}
+$('table').onchange=odds;
+function diff(){
+ $('diff').hidden=!$('baseline').value.trim();
+ grid('changes',['Table / item|Таблица / предмет','Metric|Показатель','Before|До','After|После','Change|Изменение'],
+ report.changes.filter(r=>!$('only').checked||r.flagged).map(r=>{
+  const format=r.metric==='probability'?pct:num;
+  return {flagged:r.flagged,cells:[r.table+(r.item?' / '+r.item:''),tr(labels[r.metric]),format(r.before),format(r.after),
+   r.percent===null?tr('From zero|С нуля'):(r.percent>0?'+':'')+num(r.percent)+'%']};
+ }));
+}
+$('only').onchange=diff;
+function render(){
+ const list=report.findings, flags=report.changes.filter(c=>c.flagged).length;
+ $('report').hidden=false;$('export').disabled=false;$('stats').replaceChildren();$('alerts').replaceChildren();
+ for(const [label,n] of [['Valid tables|Таблиц без циклов',report.tables.length],['Trade gains|Выгодных сделок',list.filter(x=>x.code==='TRADE_GAIN').length],['Flagged changes|Изменений от порога',flags]]){
+  const card=make('div');card.append(make('span',tr(label),'hint'),make('strong',num(n)));$('stats').append(card)
+ }
+ const titles={TRADE_GAIN:'Profitable trade|Прибыльная сделка',POSITIVE_RETURN:'Positive average resale after opening cost|Продажа в среднем окупает открытие',NO_DROP:'No drop from selected roots|Не выпадает из заданных таблиц',CYCLE:'Recursive table|Цикл в таблицах',MISSING_PRICE:'Missing prices|Отсутствуют цены',MISSING_SELL:'Incomplete resale data|Не все цены продажи известны',NEW_TABLE:'Added table|Новая таблица',REMOVED_TABLE:'Removed table|Удалённая таблица'};
+ for(const f of list){
+  if(f.code==='SHIFT')continue;
+  const box=make('div',null,'alert '+f.level);
+  box.append(make('b',tr(titles[f.code])+' · '+f.target));
+  if(f.path)box.append(make('p',f.source+' · '+f.path.join(' → ')));
+  if(f.items)box.append(make('p',f.items.join(', ')));
+  if(f.steps){
+   const parts=f.steps.map(s=>(s.buy?tr('Buy |Купить '):tr('Craft |Создать '))+(s.buy??s.recipe)+' × '+s.count);
+   parts.push(tr('Sell |Продать ')+f.target);
+   box.append(make('p',parts.join(' → ')),make('p',tr('Cost |Затраты ')+num(f.cost)+tr(' · Sale | · Продажа ')+num(f.sell)+tr(' · Gain +| · Прибыль +')+num(f.gain)));
+  }else if(f.gain!=null)box.append(make('p','+'+num(f.gain)));
+  $('alerts').append(box);
+ }
+ if(!$('alerts').children.length)$('alerts').append(make('p',tr('No structural or trade findings.|Замечаний по структуре и сделкам нет.')));
+ if(flags)$('alerts').append(make('p',tr('See highlighted changes below.|Изменения от порога выделены в таблице ниже.'),'hint'));
+ diff();
+ grid('values',['Table|Таблица',labels.expected_value,labels.opening_cost,'Resale|Продажа',labels.net],report.tables.map(r=>({cells:[r.id,num(r.expected_value),num(r.opening_cost),num(r.expected_resale),num(r.net)]})));
+ $('table').replaceChildren(...report.tables.map(r=>new Option(r.id,r.id)));odds()
+}
+function run(){
+ $('error').textContent='';
+ try{
+  const parse=id=>{try{return JSON.parse($(id).value)}catch(e){throw Error(id+' · '+e.message)}};
+  const baseline=$('baseline').value.trim()?parse('baseline'):null;
+  if($('baseline').value.trim() && baseline===null)throw Error('baseline');
+  report=auditEconomy(parse('current'),baseline,$('threshold').valueAsNumber);
+  render();
+ }catch(e){invalidate();$('error').textContent=tr('Check data · |Проверь данные · ')+e.message}
+}
+function demo(){
+ if(dirty&&!confirm(tr('Replace edited data?|Заменить введённые данные?')))return;
+ for(const [i,id] of ['baseline','current'].entries()){
+  $(id).value=JSON.stringify(examples[i],null,2);$(id+'File').textContent=i?'after.json':'before.json';$(id+'File').dataset.demo='1';
+ }
+ dirty=false;$('threshold').value=20;run()
+}
+function translate(){
+ document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=tr(n.dataset.t));
+}
+$('lang').onclick=()=>{ru=!ru;translate();if(report)render()};
+$('export').onclick=()=>{
+ const link=make('a');link.download='lootlint-audit.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+};
+$('demo').onclick=demo;$('run').onclick=run;translate();demo();
+</script></html>

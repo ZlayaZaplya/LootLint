@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Compare JSON snapshots in a bilingual browser audit or the Node.js command.
+- Trace nested drops, recursive references, items outside selected roots and shifts in reward odds.
+- Check resale margins, purchase and crafting costs with reproducible trade steps.
+- Keep existing flat-table Python commands and the browser simulator available.
+
 ## 0.3.0
 
 - Add an offline English and Russian browser editor in docs/index.html.

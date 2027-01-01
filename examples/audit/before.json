@@ -1,0 +1,16 @@
+{
+  "items": [
+    {"id":"ore","price":3,"buy":3,"sell":2},
+    {"id":"bar","price":8,"sell":6},
+    {"id":"ring","price":20,"sell":12}
+  ],
+  "roots":["chest"],
+  "tables":[
+    {"id":"chest","cost":9,"entries":[{"item":"ore","weight":3},{"table":"rare","weight":1}]},
+    {"id":"rare","entries":[{"item":"bar","weight":1},{"item":"ring","weight":1}]}
+  ],
+  "recipes":[
+    {"id":"forge","inputs":{"bar":2},"output":"ring","fee":1},
+    {"id":"smelt","inputs":{"ore":2},"output":"bar","fee":1}
+  ]
+}
