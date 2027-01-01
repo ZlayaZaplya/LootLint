@@ -48,7 +48,7 @@ button,input,select{font:inherit;border:1px solid #394960;border-radius:9px;colo
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let ru=navigator.language.startsWith('ru'), tab='entries', index=0, project, current, running=false, token=0, dirty=false;
+let ru=false, tab='entries', index=0, project, current, running=false, token=0, dirty=false;
 const tr=s=>s.split('|')[ru?1:0], fmt=x=>x==null?'—':x.toLocaleString(ru?'ru-RU':'en-US',{maximumSignificantDigits:7});
 const pct=x=>fmt(x*100)+'%';
 const palette=['#54eabb','#76aaff','#ffbd62','#bb99ff','#ff8098','#58d6f7'];

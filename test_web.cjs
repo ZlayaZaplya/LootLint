@@ -9,7 +9,7 @@ const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const items = read('examples/good/items.json');
 const tables = read('examples/good/tables.json');
 
-function app() {
+function app(language='en') {
   // Exercise handlers with a minimal DOM. This does not test layout.
   class Node {
     constructor(){this.children=[];this.style={};this.dataset={};this.validity={}}
@@ -34,13 +34,23 @@ function app() {
   const ctx=vm.createContext({
     document:{documentElement:{},getElementById:id=>elements[id],createElement:()=>new Node(),
       querySelectorAll:()=>Object.values(elements).filter(n=>n.dataset.t)},
-    window:{addEventListener(){}},navigator:{language:'en'},Option:Node,confirm:()=>true,requestAnimationFrame:f=>frames.push(f),
+    window:{addEventListener(){}},navigator:{language},Option:Node,confirm:()=>true,requestAnimationFrame:f=>frames.push(f),
     items,tables
   });
   const run=code=>vm.runInContext(code,ctx);
   run(src);
   return {run,e:elements,finish(){let time=0;while(frames.length)frames.shift()(time+=20)}};
 }
+test('Russian browser starts in English and can switch both ways',()=>{
+  const {run,e}=app('ru-RU');
+  assert.equal(run('document.documentElement.lang'),'en');
+  assert.equal(e.play.textContent,'▶ Run simulation');
+  assert.equal(e.lang.textContent,'RU');
+  e.lang.onclick();
+  assert.equal(run('document.documentElement.lang'),'ru');
+  e.lang.onclick();
+  assert.equal(e.play.textContent,'▶ Run simulation');
+});
 test('demo and language switch',()=>{
   const {run,e}=app();
   assert.equal(run('current.rewards.length'),5);
