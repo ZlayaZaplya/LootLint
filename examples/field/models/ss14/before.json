@@ -1,0 +1,28 @@
+{
+  "economy_only": true,
+  "items": [
+    {
+      "id": "CrateFunArtSupplies",
+      "buy": 500
+    },
+    {
+      "id": "BountyCrayon payout",
+      "sell": 4000
+    }
+  ],
+  "economy": {
+    "processes": [
+      {
+        "id": "BountyCrayon",
+        "inputs": {
+          "CrateFunArtSupplies": 3
+        },
+        "outputs": {
+          "BountyCrayon payout": 1
+        },
+        "repeatable": false
+      }
+    ],
+    "base_currency": "cargo"
+  }
+}

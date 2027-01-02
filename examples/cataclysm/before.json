@@ -1,0 +1,9 @@
+[
+  {"type":"item_group","id":"adult_bag","subtype":"collection","entries":[{"group":"accessories","prob":15}]},
+  {"type":"item_group","id":"child_bag","subtype":"collection","entries":[{"group":"accessories","prob":15,"count":2}]},
+  {"type":"item_group","id":"accessories","subtype":"distribution","groups":[["glasses",10]],"items":[["other",90]]},
+  {"type":"item_group","id":"glasses","subtype":"distribution","entries":[
+    {"item":"other_glasses","prob":25},
+    {"collection":[{"distribution":[{"item":"reading","prob":10},{"item":"bifocal","prob":5},{"item":"other_glasses","prob":85}]},{"item":"case","prob":25}],"prob":75}
+  ]}
+]

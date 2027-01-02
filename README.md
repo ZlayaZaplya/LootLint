@@ -2,13 +2,37 @@
 
 ![LootLint checks an item catalog against a loot table](docs/lootlint.svg)
 
-**Find balance changes before players do.** Compare two versions of your loot tables, trace nested rewards and check whether buying materials, crafting an item and selling it earns currency. Run a browser audit locally or automate the same checks with Node.js. The Python CLI handles flat JSON and YAML tables.
+**Find hidden balance changes before players do.** Compare two snapshots, trace changes in rewards that were never edited, follow acquisition-cost dependencies, prove repeatable gain sequences, model currency flows, and enforce explicit balance rules. Use the local browser app or the dependency-free Node.js CI runner. The Python CLI remains available for flat JSON/YAML tables.
 
-**[Open Economy Audit →](https://zlayazaplya.github.io/LootLint/audit.html)** · **[Try LootLint in your browser →](https://zlayazaplya.github.io/LootLint/)** · [Download ZIP](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Open local Economy Audit →](docs/audit.html)** · **[Local simulator →](docs/index.html)** · [Public baseline repository (older version)](https://github.com/ZlayaZaplya/LootLint) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## Economy audit · 0.4.0
+## Economy audit · 0.5.0
 
-The [interactive example](https://zlayazaplya.github.io/LootLint/audit.html) compares two fictional releases.
+[Compare a project folder](docs/workspace.md). In the audit page select **Open folder** and choose **examples/workspace**. Search for coin in Changes to see which untouched rewards moved. Use the same export from a terminal.
+
+```sh
+node audit.cjs --workspace examples/workspace --markdown
+```
+
+The example deliberately exits 1 because a chance moved more than five percentage points. For a passing example, replace examples/workspace with examples/field/models/ss14.
+
+[Audit projects without loot tables](docs/field.md). Try **Cargo bounty** to see how a reward change affects the margin of one order. The bundled cases cover fixed quotes in Endless Sky, one Space Station 14 order and a Mindustry construction requirement. Each model states its assumptions and includes a before/after pair.
+
+[Read the change review guide](docs/review.md). Choose **Impact demo** to trace a changed weight into an unchanged parent. Add `--markdown` to the audit command for a readable review. The default output remains JSON.
+
+Open docs/audit.html from the extracted archive and choose **Impact demo**. English is the default, with a Russian toggle. The candidate is not the version on the public website.
+
+**Why LootLint instead of reading a diff?** In a pinned upstream game-data change, the total weight of 11 rewards fell from 555 to 335 after three weights were edited. Eight unchanged rewards each gained **65.67%** relative probability. In the new mixed-roll example, an untouched parent table's token goes from 36% to 41⅓%; the report traces the changed sibling, denominator and dependent parent, without adding overlapping probabilities.
+
+[Hidden-effects explanation and real-case verifier](docs/impact.md) · [Deep economy model](docs/economy.md) · [Policies](docs/policies.md) · [JSON/CSV interchange](docs/interchange.md).
+
+```sh
+node audit.cjs examples/deep/after.json examples/deep/before.json --policy examples/deep/policies.json > report.json
+```
+
+This example intentionally exits 1 because the policy finds disallowed changes and a repeatable gain. The full report is still emitted.
+
+The **Basic demo** compares two fictional releases.
 
 | Chest metric | Before | After |
 | --- | ---: | ---: |
@@ -21,11 +45,38 @@ Buy four ore for 12, spend 3 on crafting fees and sell the ring for 24. The audi
 
 [Audit guide and CI command](docs/audit.md) · [Before JSON](examples/audit/before.json) · [After JSON](examples/audit/after.json)
 
-## Browser simulator · 0.4.0
+## Import real game data
 
-[Open the simulator](https://zlayazaplya.github.io/LootLint/) and select **Run simulation** to try 100,000 openings. Your files stay on your device.
+LootLint now reads a documented subset of Cataclysm: Bright Nights item groups directly, including independent collection entries, weights, nested groups, repeated draws and inclusive count ranges. Use selected roots to audit a particular drop table and optional target sets to measure the chance of **any** of several related items.
 
-For offline use, **[download the project](https://github.com/ZlayaZaplya/LootLint/archive/refs/heads/main.zip)**, extract it and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
+```sh
+node import-cataclysm.cjs examples/cataclysm/before.json --root child_bag --target corrective=reading,bifocal > before.json
+node import-cataclysm.cjs examples/cataclysm/after.json --root child_bag --target corrective=reading,bifocal > after.json
+node audit.cjs after.json before.json > report.json
+```
+
+The example models the probability structure of a real upstream balance change without bundling game data. For split generic exports, also use node import-project.cjs items.csv tables.csv (see [interchange](docs/interchange.md)). Repeated draws make expected quantity different from the probability of at least one drop: the child path goes from **0.3356015625%** to **3.75%**. [Reproduce the upstream experiment and review importer limitations](docs/cataclysm.md).
+
+## GitHub Action
+
+In a checkout containing this version, add this step to a workflow after checkout (the public baseline does not yet include it):
+
+```yaml
+- uses: ./
+  with:
+    current: data/after.json
+    baseline: data/before.json
+    threshold: '20'
+    fail-on-warning: 'false'
+```
+
+The action adds a Markdown job summary and writes the full JSON report. It does not post comments or require a write token. After a future approved publication, pin the external action to a reviewed commit SHA. [Action inputs, base/head checkout example and exit codes](docs/ci.md).
+
+## Browser simulator · 0.5.0
+
+[Open the local simulator](docs/index.html) and select **Run simulation** to try 100,000 openings. Your files stay on your device.
+
+For offline use, extract this candidate archive and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
 
 1. Run the five-item demo or drop [items.json](examples/good/items.json) and [tables.json](examples/good/tables.json) together.
 2. Select a table, edit counts and weights, then select a chart segment to inspect its contribution.
@@ -98,7 +149,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
 ```json
-{"version": "0.4.0", "errors": []}
+{"version": "0.5.0", "errors": []}
 ```
 
 | If you need… | Use |
@@ -108,7 +159,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 | YAML or an installed command | [Local installation](docs/reference.md#installation) |
 | A build check | [Exit codes and automation](docs/reference.md#automation) |
 
-LootLint supports flat weighted tables. Export engine-specific assets before checking them.
+The Python CLI and flat browser simulator accept flat weighted tables. Use the economy audit for nested/independent tables and the Cataclysm adapter for supported engine-specific data.
 
 ## Help improve LootLint
 

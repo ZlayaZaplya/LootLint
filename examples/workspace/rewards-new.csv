@@ -1,0 +1,5 @@
+table_id,mode,item,table,weight,probability,count,count_min,count_max,cost,root
+chest,distribution,coin,,50,,2,,,3,true
+chest,distribution,,rare,20,,1,,,3,true
+rare,collection,"blue, gem",,,0.25,1,,,,false
+rare,collection,scrap,,,0.8,,1,3,,false

@@ -63,7 +63,9 @@ test('new drop from zero, threshold, identical projects',()=>{
  const p=after();p.tables[1].entries.pop();
  assert.ok(audit(after(),p,300).changes.some(x=>x.percent===null&&x.flagged));
  assert.equal(audit(after(),after()).changes.length,0);
- assert.ok(!find(audit(after(),before(),110),'SHIFT'));
+ const high=audit(after(),before(),110).findings.filter(f=>f.code==='SHIFT');
+ assert.deepEqual(high.map(f=>f.metric),['expected_resale']); // new 0.9 metric, 126.67%
+ assert.ok(!find(audit(after(),before(),130),'SHIFT'));
 });
 test('unknown references, invalid amounts and ambiguous rewards fail',()=>{
  for(const bad of [{item:'fake',weight:1},{table:'fake',weight:1},{table:'rare',item:'bar',weight:2},{item:'bar',weight:0},{item:'bar',weight:1,count:0}]){

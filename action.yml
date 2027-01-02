@@ -1,0 +1,71 @@
+name: LootLint economy audit
+description: Detect drop probability and economy changes in game balance data.
+branding:
+  icon: bar-chart-2
+  color: green
+inputs:
+  current:
+    description: Current LootLint JSON project or Cataclysm JSON file/directory
+    required: true
+  baseline:
+    description: Optional previous snapshot using the same format
+    required: false
+    default: ''
+  format:
+    description: lootlint, workspace, interchange, or cataclysm-bn
+    default: lootlint
+  roots:
+    description: Cataclysm root IDs, comma separated (optional)
+    default: ''
+  targets:
+    description: Cataclysm target sets, name=item1,item2; second=item3
+    default: ''
+  current-catalog:
+    description: Optional LootLint item catalog for the current Cataclysm snapshot
+    default: ''
+  baseline-catalog:
+    description: Optional LootLint item catalog for the baseline Cataclysm snapshot
+    default: ''
+  policy:
+    description: Optional balance-policy JSON file (overrides current project rules)
+    default: ''
+  threshold:
+    description: Relative percentage change threshold
+    default: '20'
+  fail-on-warning:
+    description: Fail on warnings as well as structural errors
+    default: 'false'
+  report:
+    description: Full JSON report destination
+    default: lootlint-report.json
+outputs:
+  report-path:
+    description: Absolute path of the generated JSON report
+    value: ${{ steps.audit.outputs.report-path }}
+  result:
+    description: passed, failed or invalid
+    value: ${{ steps.audit.outputs.result }}
+  finding-count:
+    description: Number of findings
+    value: ${{ steps.audit.outputs.finding-count }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - id: audit
+      shell: bash
+      env:
+        LOOTLINT_CURRENT: ${{ inputs.current }}
+        LOOTLINT_BASELINE: ${{ inputs.baseline }}
+        LOOTLINT_FORMAT: ${{ inputs.format }}
+        LOOTLINT_ROOTS: ${{ inputs.roots }}
+        LOOTLINT_TARGETS: ${{ inputs.targets }}
+        LOOTLINT_CURRENT_CATALOG: ${{ inputs.current-catalog }}
+        LOOTLINT_BASELINE_CATALOG: ${{ inputs.baseline-catalog }}
+        LOOTLINT_POLICY: ${{ inputs.policy }}
+        LOOTLINT_THRESHOLD: ${{ inputs.threshold }}
+        LOOTLINT_FAIL_ON_WARNING: ${{ inputs.fail-on-warning }}
+        LOOTLINT_REPORT: ${{ inputs.report }}
+      run: node "$GITHUB_ACTION_PATH/ci.cjs"

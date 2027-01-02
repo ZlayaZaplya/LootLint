@@ -1,0 +1,41 @@
+{
+  "1181": [
+    {
+      "url": "https://github.com/Anuken/Mindustry/blob/d81b36d897793f24215e4cbcd865329599ff7653/core/src/io/anuke/mindustry/world/Block.java",
+      "sha": "75f4fff5363365edd518d16070ff842701ead962",
+      "lines": [
+        911
+      ]
+    }
+  ],
+  "12930": [
+    {
+      "url": "https://github.com/endless-sky/endless-sky/blob/7a9b2cd6496d93b04f154c715b76a8a808aad244/source/System.cpp",
+      "sha": "f8089236b559fc0506c2ea5fae738c4e9c4f1a42",
+      "lines": [
+        419,
+        1306,
+        1313
+      ]
+    },
+    {
+      "url": "https://github.com/endless-sky/endless-sky/blob/7a9b2cd6496d93b04f154c715b76a8a808aad244/source/TradingPanel.cpp",
+      "sha": "1540b46947afda8e0789b2d8c1d93f2fc4cb5e19",
+      "lines": [
+        340
+      ]
+    }
+  ],
+  "41846": [
+    {
+      "url": "https://github.com/space-wizards/space-station-14/blob/6b3ddc681369e6dc1d773eaa625a111cddee6dde/Content.Server/Cargo/Systems/CargoSystem.Bounty.cs",
+      "sha": "c2c2a8365cf316a0f55799f676ca1a241a830941",
+      "lines": [
+        167,
+        323,
+        326,
+        355
+      ]
+    }
+  ]
+}

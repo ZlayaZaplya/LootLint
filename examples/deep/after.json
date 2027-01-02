@@ -1,0 +1,122 @@
+{
+  "items": [
+    {
+      "id": "token",
+      "price": 5,
+      "buy": 4,
+      "sell": 3
+    },
+    {
+      "id": "competitor",
+      "price": 2
+    },
+    {
+      "id": "ore",
+      "price": 2,
+      "buy": 3,
+      "sell": 1
+    },
+    {
+      "id": "ingot",
+      "price": 8,
+      "sell": 7
+    },
+    {
+      "id": "charm",
+      "price": 12,
+      "sell": 12
+    },
+    {
+      "id": "hidden"
+    }
+  ],
+  "roots": [
+    "root"
+  ],
+  "tables": [
+    {
+      "id": "root",
+      "mode": "collection",
+      "entries": [
+        {
+          "item": "token",
+          "probability": 0.2
+        },
+        {
+          "table": "child",
+          "probability": 0.4
+        },
+        {
+          "item": "ore",
+          "probability": 0.3
+        }
+      ]
+    },
+    {
+      "id": "child",
+      "entries": [
+        {
+          "item": "token",
+          "weight": 2
+        },
+        {
+          "item": "competitor",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt",
+      "inputs": {
+        "ore": 2
+      },
+      "output": "ingot",
+      "fee": 1
+    }
+  ],
+  "economy": {
+    "base_currency": "coins",
+    "recipe_rates": {
+      "smelt": 2
+    },
+    "processes": [
+      {
+        "id": "polish",
+        "inputs": {
+          "ingot": 1
+        },
+        "outputs": {
+          "charm": 1
+        },
+        "currency_delta": {
+          "coins": -1
+        }
+      },
+      {
+        "id": "earn",
+        "currency_delta": {
+          "coins": 5
+        },
+        "runs_per_day": 4
+      },
+      {
+        "id": "tax",
+        "currency_delta": {
+          "coins": -2
+        },
+        "runs_per_day": 5
+      },
+      {
+        "id": "duplicate_charm",
+        "inputs": {
+          "charm": 1
+        },
+        "outputs": {
+          "charm": 2
+        }
+      }
+    ]
+  }
+}

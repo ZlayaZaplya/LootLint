@@ -1,0 +1,9 @@
+{
+  "severity": "error",
+  "max_indirect_probability_change_pp": 5,
+  "forbid": ["REPEATABLE_GAIN"],
+  "rules": [
+    {"id":"token-cap","scope":"table","target":"root","item":"token","metric":"probability","max":0.4},
+    {"id":"charm-margin","scope":"process","target":"polish","metric":"profit","min":1}
+  ]
+}

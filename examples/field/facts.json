@@ -1,0 +1,181 @@
+{
+  "endless-sky": {
+    "before": {
+      "Alcyone": {
+        "line": 2893,
+        "links": [
+          "Durax",
+          "Oblate",
+          "Zaurak"
+        ],
+        "prices": {
+          "Clothing": 322,
+          "Electronics": 699,
+          "Equipment": 658,
+          "Food": 197,
+          "Heavy Metals": 868,
+          "Industrial": 714,
+          "Luxury Goods": 1042,
+          "Medical": 705,
+          "Metal": 249,
+          "Plastic": 439
+        }
+      },
+      "Zaurak": {
+        "line": 35763,
+        "links": [
+          "Alcyone",
+          "Menkar",
+          "Sheratan"
+        ],
+        "prices": {
+          "Clothing": 310,
+          "Electronics": 750,
+          "Equipment": 673,
+          "Food": 174,
+          "Heavy Metals": 860,
+          "Industrial": 774,
+          "Luxury Goods": 1013,
+          "Medical": 671,
+          "Metal": 292,
+          "Plastic": 376
+        }
+      },
+      "Menkar": {
+        "line": 22323,
+        "links": [
+          "Bellatrix",
+          "Mirfak",
+          "Zaurak"
+        ],
+        "prices": {
+          "Clothing": 327,
+          "Electronics": 743,
+          "Equipment": 662,
+          "Food": 158,
+          "Heavy Metals": 971,
+          "Industrial": 833,
+          "Luxury Goods": 963,
+          "Medical": 769,
+          "Metal": 396,
+          "Plastic": 285
+        }
+      }
+    },
+    "after": {
+      "Alcyone": {
+        "line": 2893,
+        "links": [
+          "Durax",
+          "Oblate",
+          "Zaurak"
+        ],
+        "prices": {
+          "Clothing": 400,
+          "Electronics": 834,
+          "Equipment": 728,
+          "Food": 418,
+          "Heavy Metals": 1093,
+          "Industrial": 857,
+          "Luxury Goods": 1195,
+          "Medical": 858,
+          "Metal": 440,
+          "Plastic": 513
+        }
+      },
+      "Zaurak": {
+        "line": 35762,
+        "links": [
+          "Alcyone",
+          "Menkar",
+          "Sheratan"
+        ],
+        "prices": {
+          "Clothing": 310,
+          "Electronics": 750,
+          "Equipment": 673,
+          "Food": 174,
+          "Heavy Metals": 860,
+          "Industrial": 774,
+          "Luxury Goods": 1013,
+          "Medical": 671,
+          "Metal": 292,
+          "Plastic": 376
+        }
+      },
+      "Menkar": {
+        "line": 22322,
+        "links": [
+          "Bellatrix",
+          "Mirfak",
+          "Zaurak"
+        ],
+        "prices": {
+          "Clothing": 327,
+          "Electronics": 743,
+          "Equipment": 662,
+          "Food": 158,
+          "Heavy Metals": 971,
+          "Industrial": 833,
+          "Luxury Goods": 963,
+          "Medical": 769,
+          "Metal": 396,
+          "Plastic": 285
+        }
+      }
+    }
+  },
+  "ss14": {
+    "before": {
+      "product": "CrateFunArtSupplies",
+      "pack": "CrayonBox",
+      "colors": [
+        "CrayonRed",
+        "CrayonOrange",
+        "CrayonYellow",
+        "CrayonGreen",
+        "CrayonBlue",
+        "CrayonPurple",
+        "CrayonBlack",
+        "CrayonWhite"
+      ],
+      "price": 500,
+      "required": 24,
+      "reward": 4000
+    },
+    "after": {
+      "product": "CrateFunArtSupplies",
+      "pack": "CrayonBox",
+      "colors": [
+        "CrayonRed",
+        "CrayonOrange",
+        "CrayonYellow",
+        "CrayonGreen",
+        "CrayonBlue",
+        "CrayonPurple",
+        "CrayonBlack",
+        "CrayonWhite"
+      ],
+      "price": 500,
+      "required": 24,
+      "reward": 1500
+    }
+  },
+  "mindustry": {
+    "before": {
+      "line": 993,
+      "inputs": {
+        "thorium": 2,
+        "metaglass": 1
+      }
+    },
+    "after": {
+      "line": 993,
+      "inputs": {
+        "thorium": 2,
+        "metaglass": 1,
+        "plastanium": 1
+      }
+    }
+  }
+}

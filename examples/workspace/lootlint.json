@@ -1,0 +1,5 @@
+{
+  "before": {"items.csv":"catalog.csv", "tables.csv":"rewards-old.csv"},
+  "after": {"items.csv":"catalog.csv", "tables.csv":"rewards-new.csv"},
+  "policy": "limits.json"
+}

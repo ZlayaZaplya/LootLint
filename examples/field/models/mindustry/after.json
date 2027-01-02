@@ -1,0 +1,35 @@
+{
+  "economy_only": true,
+  "items": [
+    {
+      "id": "thorium"
+    },
+    {
+      "id": "metaglass"
+    },
+    {
+      "id": "plastanium"
+    },
+    {
+      "id": "plated-conduit"
+    }
+  ],
+  "economy": {
+    "processes": [],
+    "initial_items": [
+      "thorium",
+      "metaglass"
+    ]
+  },
+  "recipes": [
+    {
+      "id": "build plated-conduit",
+      "inputs": {
+        "thorium": 2,
+        "metaglass": 1,
+        "plastanium": 1
+      },
+      "output": "plated-conduit"
+    }
+  ]
+}

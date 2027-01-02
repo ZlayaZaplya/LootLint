@@ -4,3 +4,6 @@ build/
 dist/
 .venv/
 .env
+
+lootlint-report.json
+.lootlint-*/
