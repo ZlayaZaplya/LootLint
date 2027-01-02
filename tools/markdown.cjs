@@ -10,6 +10,16 @@ function summary(r,status,reportName){
    '- Tables checked: '+r.tables.length+'\n- Errors: '+errors+'\n- Warnings: '+warnings+'\n- Flagged changes: '+counts.flagged+' (tables '+changes.length+', economy '+economicFlags+')\n\n';
  s+='- Policy source · '+escape(r.policy_source)+'\n';
  s+='- Derived effect rows: '+counts.indirect_rows+'\n- Economic changes: '+r.economy_changes.length+'\n\n';
+ const missing=(r.economy?.processes||[]).filter(row=>row.profit===null);
+ if(missing.length){
+   s+='## Unknown margins ('+missing.length+')\n\n';
+   for(const row of missing.slice(0,20)){
+     const gaps=[['input cost',row.unknown_inputs],['sale price',row.unknown_output_prices],['currency',row.unpriced_currencies]];
+     s+='- '+escape(row.id)+' · '+gaps.filter(([,ids])=>ids?.length).map(([key,ids])=>key+' — '+escape(ids.join(', '))).join(' · ')+'\n';
+   }
+   if(missing.length>20)s+='- See JSON for remaining processes.\n';
+   s+='\n';
+ }
  for(const [i,part] of r.review.en.entries()){
    s+='## '+part.title+'\n\n';
    for(const line of part.lines)s+='- '+escape(line)+'\n';

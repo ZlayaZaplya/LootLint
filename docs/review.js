@@ -1,4 +1,4 @@
-/* Shared 0.5.0 review. Presentation is derived after all blocking decisions. */
+/* Shared 1.0.0 review. Presentation is derived after all blocking decisions. */
 'use strict';
 function buildLootReview(r,project,baseline,snapshot,previous){
   const key=JSON.stringify, table=r.changes, economy=r.economy_changes;

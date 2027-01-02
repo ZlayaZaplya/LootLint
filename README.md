@@ -1,12 +1,14 @@
 # LootLint
 
+**1.0.0 · [Import your own loot sheet](docs/wizard.md)**. Open docs/audit.html locally and choose **Import wizard**. Try current.csv and previous.csv from examples/wizard. A change to Sword reduces the untouched Potion chance from 80% to 72.73%.
+
 ![LootLint checks an item catalog against a loot table](docs/lootlint.svg)
 
 **Find hidden balance changes before players do.** Compare two snapshots, trace changes in rewards that were never edited, follow acquisition-cost dependencies, prove repeatable gain sequences, model currency flows, and enforce explicit balance rules. Use the local browser app or the dependency-free Node.js CI runner. The Python CLI remains available for flat JSON/YAML tables.
 
-**[Open local Economy Audit →](docs/audit.html)** · **[Local simulator →](docs/index.html)** · [Public baseline repository (older version)](https://github.com/ZlayaZaplya/LootLint) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Open local Economy Audit →](docs/audit.html)** · **[Local simulator →](docs/index.html)** · [Repository](https://github.com/ZlayaZaplya/LootLint) · [Инструкция на русском](START-RU.md) · [Data format and errors](docs/reference.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
-## Economy audit · 0.5.0
+## Economy audit · 1.0.0
 
 [Compare a project folder](docs/workspace.md). In the audit page select **Open folder** and choose **examples/workspace**. Search for coin in Changes to see which untouched rewards moved. Use the same export from a terminal.
 
@@ -20,7 +22,7 @@ The example deliberately exits 1 because a chance moved more than five percentag
 
 [Read the change review guide](docs/review.md). Choose **Impact demo** to trace a changed weight into an unchanged parent. Add `--markdown` to the audit command for a readable review. The default output remains JSON.
 
-Open docs/audit.html from the extracted archive and choose **Impact demo**. English is the default, with a Russian toggle. The candidate is not the version on the public website.
+Open docs/audit.html from the extracted archive and choose **Impact demo**. English is the default, with a Russian toggle.
 
 **Why LootLint instead of reading a diff?** In a pinned upstream game-data change, the total weight of 11 rewards fell from 555 to 335 after three weights were edited. Eight unchanged rewards each gained **65.67%** relative probability. In the new mixed-roll example, an untouched parent table's token goes from 36% to 41⅓%; the report traces the changed sibling, denominator and dependent parent, without adding overlapping probabilities.
 
@@ -72,11 +74,11 @@ In a checkout containing this version, add this step to a workflow after checkou
 
 The action adds a Markdown job summary and writes the full JSON report. It does not post comments or require a write token. After a future approved publication, pin the external action to a reviewed commit SHA. [Action inputs, base/head checkout example and exit codes](docs/ci.md).
 
-## Browser simulator · 0.5.0
+## Browser simulator · 1.0.0
 
 [Open the local simulator](docs/index.html) and select **Run simulation** to try 100,000 openings. Your files stay on your device.
 
-For offline use, extract this candidate archive and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
+For offline use, extract the archive and open [docs/index.html](docs/index.html) in a modern browser. No installation, account or local server is needed. The GitHub file viewer shows the source.
 
 1. Run the five-item demo or drop [items.json](examples/good/items.json) and [tables.json](examples/good/tables.json) together.
 2. Select a table, edit counts and weights, then select a chart segment to inspect its contribution.
@@ -149,7 +151,7 @@ python lootlint.py examples/good/items.json examples/good/tables.json --json
 ```
 
 ```json
-{"version": "0.5.0", "errors": []}
+{"version": "1.0.0", "errors": []}
 ```
 
 | If you need… | Use |

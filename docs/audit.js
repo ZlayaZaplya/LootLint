@@ -1,4 +1,4 @@
-/* LootLint 0.5.0. Shared by the browser and the Node.js audit command. */
+/* LootLint 1.0.0. Shared by the browser and the Node.js audit command. */
 'use strict';
 function auditEconomy(project, baseline = null, threshold = 20, policySource) {
   const valid = value => typeof value === 'string' && value.trim() === value && value.length > 0;
@@ -264,7 +264,7 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
   findings.push(...policy.findings);
   const recommendations=typeof module!=='undefined'?require('./recommendations.js'):addLootRecommendations;
   recommendations(findings,impactGroups,changes,economicDiff.changes);
-  const report={version:'0.5.0',threshold,findings,tables:current.rows,invalid_tables:[...current.broken],changes,side_effects:sideEffects,impact_groups:impactGroups,economy:economic.report,economy_changes:economicDiff.changes,economy_side_effects:economicDiff.side_effects,policies:policy.report, ...(project.import_info?{import_info:project.import_info}:{}), ...(baseline?.import_info?{baseline_import_info:baseline.import_info}:{})};
+  const report={version:'1.0.0',threshold,findings,tables:current.rows,invalid_tables:[...current.broken],changes,side_effects:sideEffects,impact_groups:impactGroups,economy:economic.report,economy_changes:economicDiff.changes,economy_side_effects:economicDiff.side_effects,policies:policy.report, ...(project.import_info?{import_info:project.import_info}:{}), ...(baseline?.import_info?{baseline_import_info:baseline.import_info}:{})};
   report.policy_source=policySource??(project.policies===undefined?'none':'project');
   if(project.economy_only)report.economy_only=true;
   const review=typeof module!=='undefined'?require('./review.js'):buildLootReview;

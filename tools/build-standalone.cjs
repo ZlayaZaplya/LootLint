@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'..','docs');
 const input=fs.readFileSync(path.join(dir,'audit.html'),'utf8');
-const allowed=new Set(['impact.js','economy.js','policies.js','recommendations.js','importers.js','review.js','audit.js','cataclysm.js']);
+const allowed=new Set(['wizard.js','impact.js','economy.js','policies.js','recommendations.js','importers.js','review.js','audit.js','cataclysm.js']);
 const used=new Set();
 let html=input.replace(/<script src="([^"]+)"><\/script>/g,(_,name)=>{
  if(!allowed.has(name)||used.has(name))throw Error('Unexpected dependency '+name);

@@ -1,4 +1,4 @@
-# Economy audit · 0.5.0
+# Economy audit · 1.0.0
 
 [Open Economy Audit](audit.html) · [Before](../examples/audit/before.json) · [After](../examples/audit/after.json)
 

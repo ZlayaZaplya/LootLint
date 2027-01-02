@@ -30,7 +30,7 @@ jobs:
           path: ${{ steps.audit.outputs.report-path }}
 ```
 
-This candidate is local; use the composite action from this checkout. Only after an approved publication reference the external repository at an exact reviewed commit SHA. The supplied `current` and `baseline` are data files, not Git refs. For a pull request, use two checkouts at `github.event.pull_request.head.sha` and `github.event.pull_request.base.sha` into separate directories, pass their corresponding paths, and define the workflow on `pull_request`, not `pull_request_target` when analyzing untrusted contributions.
+Use the composite action from this checkout or reference the external repository at an exact reviewed commit SHA. The supplied `current` and `baseline` are data files, not Git refs. For a pull request, use two checkouts at `github.event.pull_request.head.sha` and `github.event.pull_request.base.sha` into separate directories, pass their corresponding paths, and define the workflow on `pull_request`, not `pull_request_target` when analyzing untrusted contributions.
 
 ## Inputs
 

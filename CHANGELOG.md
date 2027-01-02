@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- Map flat CSV, TSV and JSON exports in the local import wizard. Preview two versions, reuse a mapping and download CLI snapshots.
+
+- Download a starter comparison, recover previous inputs after rejected pair imports, and inspect changes in narrow layouts.
+- Filter indirect economy changes and search missing prices. List unknown process margins in Markdown.
+
 ## 0.5.0
 
 - Browser report navigation, bilingual controls, before/after probability bars, contributor search, filters and paged grids.

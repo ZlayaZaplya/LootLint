@@ -1,4 +1,4 @@
-/* LootLint 0.5.0: explicit, auditable balance constraints. */
+/* LootLint 1.0.0: explicit, auditable balance constraints. */
 'use strict';
 function evaluateLootPolicies(project,baseline,rows,beforeRows,economy,previousEconomy,findings,sideEffects,economicSideEffects){
   if(project.policies===undefined)return {findings:[],report:null};

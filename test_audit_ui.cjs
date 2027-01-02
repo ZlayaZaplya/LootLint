@@ -101,7 +101,7 @@ test('standalone audit bundles every local dependency without network scripts',(
   const out=path.join(tmp,'audit.html');const result=spawnSync(process.execPath,['tools/build-standalone.cjs',out],{encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);const html=fs.readFileSync(out,'utf8');
   assert.ok(!/<script[^>]+src=/.test(html));const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length,9);for(const [,script] of scripts)new vm.Script(script);
+  assert.equal(scripts.length,10);for(const [,script] of scripts)new vm.Script(script);
   const ui=app(html);ui.get('demoImpact').onclick();
   assert.equal(ui.run('report.review.counts.violations'),5);
   ui.get('lang').onclick();assert.match(ui.get('review').children[0].children[1].textContent,/шанс хотя бы одного/);
@@ -193,4 +193,25 @@ test('threshold choices do not remove measured side effects or rule violations',
   return run('JSON.stringify([report.side_effects.map(x=>[x.table,x.item,x.metric,x.before,x.after]),report.economy_side_effects.map(x=>[x.target,x.metric,x.before,x.after]),report.review.counts.violations])');
  });
  assert.equal(new Set(arrays).size,1);
+});
+test('pair validation rolls back edited data and preserves the policy',async()=>{
+ const {get,run}=app();
+ get('policy').value='{"max_indirect_changes":2}';get('policy').oninput();
+ const before=get('current').value;
+ const input=get('pairInput');
+ input.files=['before.json','after.json'].map(name=>fakeFile(name,'{"bad":1}'));
+ await input.onchange();
+ assert.equal(get('current').value,before);
+ assert.equal(get('policy').value,'{"max_indirect_changes":2}');
+ assert.equal(get('export').disabled,true);
+ get('run').onclick();assert.ok(run('report'));
+});
+test('unknown margins expose the missing price in both languages and search',()=>{
+ const {get,run}=app();
+ run("globalThis.gap={profit:null,unknown_output_prices:['ore']}");
+ assert.match(run("marginText(gap)"),/Unknown.*ore/);
+ assert.equal(run("matches(gap,'ore')"),true);
+ get('lang').onclick();
+ assert.match(run("marginText(gap)"),/Цена продажи.*ore/);
+ assert.equal(run("marginText({profit:0})"),'0');
 });

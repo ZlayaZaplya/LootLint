@@ -96,3 +96,13 @@ test('a second path with reachable inputs prevents a false loss',()=>{
  const [a,b]=pair('mindustry');b.recipes.push({id:'alternative',inputs:{thorium:5},output:'plated-conduit'});
  assert.ok(!audit(b,a).findings.some(f=>f.code==='ACQUISITION_LOST'));
 });
+test('missing payout remains unknown in the CI summary without a break-even event',()=>{
+ const [a,b]=pair('ss14');
+ delete b.items[1].sell;
+ const r=audit(b,a);
+ assert.equal(r.economy.processes[0].profit,null);
+ assert.equal(transition(r).length,0);
+ assert.match(require('./tools/markdown.cjs').summary(r,'review','report.json'),/Unknown margins.*?sale price — BountyCrayon payout/s);
+ b.items[1].sell=0;
+ assert.doesNotMatch(require('./tools/markdown.cjs').summary(audit(b,a),'review','report.json'),/Unknown margins/);
+});

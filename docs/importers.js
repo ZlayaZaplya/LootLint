@@ -1,10 +1,7 @@
-/* LootLint 0.5.0: documented, deterministic interchange imports. */
+/* LootLint 1.0.0: documented, deterministic interchange imports. */
 'use strict';
-function importProjectFiles(files) {
-  const err=(where,msg)=>{throw Error('Import · '+where+': '+msg);};
-  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-  function csv(raw,name){
+  function csv(raw,name,delimiter=','){
+    const err=(where,msg)=>{throw Error('Import · '+where+': '+msg);};
     raw=raw.replace(/^\uFEFF/,'');
     const rows=[];let row=[],cell='',state='start';
     function field(){row.push(cell);cell='';state='start';}
@@ -14,7 +11,7 @@ function importProjectFiles(files) {
       if(state==='quote'){
         if(c==='"'){if(raw[i+1]==='"'){cell+='"';i++;}else state='closed';}
         else cell+=c;
-      }else if(c===',' ){field();}
+      }else if(c===delimiter){field();}
       else if(c==='\n'||c==='\r'){if(c==='\r'&&raw[i+1]==='\n')i++;line();}
       else if(state==='closed')err(name,'unexpected character after closing quote at offset '+i);
       else if(c==='"'){if(state!=='start')err(name,'quote inside an unquoted field at offset '+i);state='quote';}
@@ -30,6 +27,11 @@ function importProjectFiles(files) {
       return Object.fromEntries(header.map((h,j)=>[h,r[j]]));
     })};
   }
+importProjectFiles.csv=csv;
+function importProjectFiles(files) {
+  const err=(where,msg)=>{throw Error('Import · '+where+': '+msg);};
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   function csvData(raw,name,allowed,required){
     const data=csv(raw,name);
     for(const h of data.header)if(!allowed.includes(h))err(name,'unknown column '+h);

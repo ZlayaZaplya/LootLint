@@ -36,7 +36,7 @@ A missing price, model, target, frequency, baseline or incomparable currency is 
 
 The included examples/deep/policies.json intentionally fails because the hidden probability shift exceeds five percentage points and a repeatable gain was introduced. Review the paths and adjust data or explicitly approve a different rule; LootLint does not make that decision for you.
 
-## Coverage in 0.5.0
+## Coverage in 1.0.0
 
 Read `policies.status` (pass, fail, unverifiable) separately from process exit status. A confirmed violation takes precedence over unverifiable checks. `complete: false` can accompany either outcome. `passed` is true only for pass. This covers configured checks within their model. Even a completed bounded search cannot exclude longer cycles.
 

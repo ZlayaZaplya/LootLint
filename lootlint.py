@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import sys
 
-VERSION = "0.5.0"
+VERSION = "1.0.0"
 
 
 def unique(pairs):

@@ -1,4 +1,4 @@
-/* LootLint 0.5.0: conservative direct/indirect impact attribution. */
+/* LootLint 1.0.0: conservative direct/indirect impact attribution. */
 'use strict';
 function explainLootChanges(current,baseline,changes,afterRows,beforeRows){
   const index=(rows)=>new Map((rows||[]).map(r=>[r.id,r]));

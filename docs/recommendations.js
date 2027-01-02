@@ -1,4 +1,4 @@
-/* LootLint 0.5.0: explanatory next steps; never apply balancing changes automatically. */
+/* LootLint 1.0.0: explanatory next steps; never apply balancing changes automatically. */
 'use strict';
 function addLootRecommendations(findings,groups,changes,econChanges){
  const bilingual=(en,ru)=>({en,ru});

@@ -13,7 +13,7 @@ button,input,select{font:inherit;border:1px solid #394960;border-radius:9px;colo
 @media(max-width:850px){.grid{grid-template-columns:1fr}.run button{flex:1}.panel,article{padding:15px}.intro{margin-top:18px}.tools{margin-block:4px}}
 @media(max-width:520px){.run label:first-child{flex-basis:100%}.run button{flex-basis:100%}.metrics strong{font-size:20px}.metrics div{padding:10px}.brand small{display:none}.chart{gap:10px}.ring{width:135px;height:135px}.result{font-size:12px}td input,td select{font-size:13px}.panel,article{padding:12px}nav{gap:5px}.intro .tools{width:100%}.intro button{flex:auto;font-size:13px}}
 </style>
-<header><nav><div class="brand"><svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffc15c" d="M1 10h4V6h4V3h18v3h4v4h3v19H1z"/><path fill="#8b4628" d="M5 10h25v4H5zm0 9h25v7H5z"/><path fill="#ffe89e" d="M14 13h7v8h-7z"/><path fill="#54eabb" d="M20 20h16v16H20z"/><path stroke="#082526" stroke-width="3" fill="none" d="m23 27 4 4 6-7"/></svg>Loot<em>Lint</em><small>v0.5.0</small></div><div class="tools"><a href="audit.html" data-t="Economy audit|Аудит экономики"></a><button id="lang" class="mini">RU</button><a href="https://github.com/ZlayaZaplya/LootLint">GitHub ↗</a></div></nav></header>
+<header><nav><div class="brand"><svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffc15c" d="M1 10h4V6h4V3h18v3h4v4h3v19H1z"/><path fill="#8b4628" d="M5 10h25v4H5zm0 9h25v7H5z"/><path fill="#ffe89e" d="M14 13h7v8h-7z"/><path fill="#54eabb" d="M20 20h16v16H20z"/><path stroke="#082526" stroke-width="3" fill="none" d="m23 27 4 4 6-7"/></svg>Loot<em>Lint</em><small>v1.0.0</small></div><div class="tools"><a href="audit.html" data-t="Economy audit|Аудит экономики"></a><button id="lang" class="mini">RU</button><a href="https://github.com/ZlayaZaplya/LootLint">GitHub ↗</a></div></nav></header>
 <main>
 <div class="row intro"><div><h1 data-t="Drop simulator|Симулятор наград"></h1><p class="dim" data-t="Edit weights and compare the odds with a simulated run.|Меняй веса и сравнивай расчёт с результатами открытий."></p></div><div class="tools"><button id="reset" data-t="Load demo|Пример"></button><button id="save" data-t="↓ Save project|↓ Проект"></button></div></div>
 <section class="panel run">
@@ -224,7 +224,7 @@ function download(name,data){
 }
 $('report').onclick=()=>{
  const a=current;
- download('report.json',{version:'0.5.0',table:a.table,expected_value:a.ev,missing_prices:a.missing,
+ download('report.json',{version:'1.0.0',table:a.table,expected_value:a.ev,missing_prices:a.missing,
   draws:a.n,seed:a.seed,mean_value:mean(a),rewards:a.rewards.map(r=>({item:r.item,probability:r.probability,expected_units:r.expected_units,
   hits:r.hits,units:r.units,frequency:a.n?r.hits/a.n:null}))});
 };

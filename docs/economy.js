@@ -1,4 +1,4 @@
-/* LootLint 0.5.0: deterministic, auditable economic-flow model. */
+/* LootLint 1.0.0: deterministic, auditable economic-flow model. */
 'use strict';
 function analyzeEconomy(project,core,source='current'){
   const findings=[],issue=(level,code,target,details={})=>{findings.push({level,code,target,...details});};
