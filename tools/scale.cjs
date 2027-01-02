@@ -1,0 +1,14 @@
+'use strict';
+const audit=require('../docs/audit.js'),assert=require('node:assert/strict');
+const {read,suggest,convert}=require('../docs/wizard.js');
+const start=performance.now();
+const csv='item,table,weight,price\n'+Array.from({length:20000},(_,i)=>['r'+i,'p'+Math.floor(i/50),1,1].join(',')).join('\n');
+const data=read(csv,'project.csv'),prev=convert(data,suggest(data.header)),now=structuredClone(prev);
+for(const table of now.tables)table.entries[0].weight=2;
+const t=performance.now();
+const r=audit(now,prev);
+const end=performance.now();
+assert.equal(r.tables.length,400);
+assert.equal(r.coverage.price.known,20000);
+assert.equal(r.side_effects.filter(x=>x.metric==='probability').length,19600);
+console.log(JSON.stringify({synthetic:true,items:20000,tables:400,prepare_ms:Math.round(t-start),audit_ms:Math.round(end-t),changes:r.changes.length,peak_rss_kib:process.resourceUsage().maxRSS}));

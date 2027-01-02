@@ -7,3 +7,4 @@ dist/
 
 lootlint-report.json
 .lootlint-*/
+adapters/godot/.godot/

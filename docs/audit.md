@@ -1,4 +1,4 @@
-# Economy audit · 1.0.0
+# Economy audit · 1.1.0
 
 [Open Economy Audit](audit.html) · [Before](../examples/audit/before.json) · [After](../examples/audit/after.json)
 
@@ -56,3 +56,11 @@ The current snapshot comes first on the command line. The second input is option
 Use the [GitHub Action](ci.md) for automatic summaries and downloadable full reports.
 
 Use the **Impact demo** and [dependency analysis](impact.md) for hidden side effects. Additional reports include acquisition-cost changes, repeatable positive-cycle witnesses, modeled currency flows, structural reachability and explicit policy outcomes.
+
+## 1.8.2 validation and migration
+
+Legacy recipes represent one deterministic output per repeatable execution. Migrate one-off or multi-output actions to economy.processes with explicit inputs, outputs and repeatable. Unsupported recipe fields such as output_count now stop import. Flat simulation and the Python CLI reject independent and nested roll fields. Use audit.cjs for these.
+
+Missing valuations are not numeric shifts. Inspect coverage and comparable=false. Set explicit minimum/maximum rules when a missing value must block a build. A disappeared gain may be uncertain when its valuation is missing. A known zero price can establish that the gain is gone. A rule referencing a missing item is unverifiable. A catalog item absent from a valid pool has probability zero.
+
+History JSON keeps group identifiers under target_set and individual identifiers under item. Keep version filenames unique. Input IDs should be strings without surrounding whitespace. Empty physical CSV lines are ignored. A delimiter-only record must be corrected. Use ordinary units and finite representable numbers. Arithmetic still uses IEEE 754 in the JavaScript engine.

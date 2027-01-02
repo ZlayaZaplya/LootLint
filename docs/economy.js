@@ -1,4 +1,4 @@
-/* LootLint 1.0.0: deterministic, auditable economic-flow model. */
+/* LootLint 1.1.0: deterministic, auditable economic-flow model. */
 'use strict';
 function analyzeEconomy(project,core,source='current'){
   const findings=[],issue=(level,code,target,details={})=>{findings.push({level,code,target,...details});};
@@ -82,7 +82,7 @@ function analyzeEconomy(project,core,source='current'){
     for(const n of [inputCost,resale,profit])require(n===null||Number.isFinite(n),'processes.'+p.id+' numeric range');
     const row={id:p.id,input_cost:inputCost,resale,base_currency_delta:get(p.currency,base),profit,repeatable:p.repeatable,unknown_inputs:unknownInputs,unknown_output_prices:unknownOutputs,unpriced_currencies:otherCurrencies};
     processRows.push(row);
-    if(p.repeatable&&Object.keys(p.inputs).length&&profit!==null&&profit>1e-10*Math.max(1,Math.abs(inputCost),Math.abs(resale)))issue('warning','PROCESS_TRADE_GAIN',p.id,{profit,input_cost:inputCost,resale,currency:base});
+    if(p.repeatable&&Object.keys(p.inputs).length&&profit!==null&&profit>1e-10*Math.max(Math.abs(get(p.currency,base)),Math.abs(inputCost),Math.abs(resale)))issue('warning','PROCESS_TRADE_GAIN',p.id,{profit,input_cost:inputCost,resale,currency:base});
   }
 
   // Structural reachability, deliberately not a stock/time feasibility proof.
@@ -111,7 +111,7 @@ function analyzeEconomy(project,core,source='current'){
     if(!flow.has(id))flow.set(id,{currency:id,known_sources_per_day:0,known_sinks_per_day:0,unknown_rate_processes:[]});
     const r=flow.get(id);
     if(p.rate===undefined){r.unknown_rate_processes.push(p.kind+':'+p.id);continue;}
-    const v=p.rate*delta;require(Number.isFinite(v),'processes.'+p.id+' currency flow');
+    const v=p.rate*delta;require(Number.isFinite(v)&&(p.rate===0||v!==0),'processes.'+p.id+' currency flow numeric range');
     if(v>0)r.known_sources_per_day+=v;else r.known_sinks_per_day-=v;
   }
   const currencies=[...flow.values()].map(r=>{
@@ -231,7 +231,7 @@ function compareEconomies(project,baseline,now,before,threshold){
     if(a===b||typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)<=1e-10*Math.max(Math.abs(a),Math.abs(b)))return;
     const percent=a===null||b===null||a===0?null:(b-a)/Math.abs(a)*100;
     if(percent!==null&&!Number.isFinite(percent))throw Error('economy comparison numeric range');
-    const unavailable=project.economy_only&&(a===null||b===null);
+    const unavailable=a===null||b===null;
     const flagged=!unavailable&&(percent===null||Math.abs(percent)+1e-10>=threshold);
     const c={scope,target,metric,before:a,after:b,percent,flagged,impact:{kind,reasons}};
     if(unavailable)c.comparable=false;
@@ -314,6 +314,16 @@ function compareEconomies(project,baseline,now,before,threshold){
           for(const item of missing)blocked.get(out).push({kind,action,item,required:p.inputs[item]});
         }
       }
+    }
+    // A new catalog entry has no comparable prior reachability state.
+    const start=new Set(project.economy?.initial_items||[]);
+    for(const id of cur)if(!old.has(id)&&oldItems.has(id)){
+      const source=now.reachability.sources[id]??null;
+      const direct=newItems.get(id)?.buy!==undefined||start.has(id);
+      const reason={code:'ACQUISITION_PATH_GAINED',path:[id],source};
+      changes.push({scope:'item',target:id,metric:'reachable',before:0,after:1,percent:null,flagged:true,
+        impact:{kind:direct?'direct':'indirect',reasons:[reason]}});
+      findings.push({level:'info',code:'ACQUISITION_GAINED',target:id,current_source:source});
     }
     for(const id of old)if(!cur.has(id)&&newItems.has(id)){
       const direct=!equal(oldItems.get(id),newItems.get(id));

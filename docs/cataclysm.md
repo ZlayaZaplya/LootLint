@@ -29,25 +29,6 @@ Open `docs/audit.html` with all companion JS files. Select **Cataclysm: Bright N
 
 The format and code were verified against [upstream documentation](https://docs.cataclysmbn.org/mod/json/items/item_spawn.html) and the [pinned game loader](https://github.com/cataclysmbn/Cataclysm-BN/blob/70879f9a39b3097abe8f4a88a477e36d378a13d0/src/item_factory.cpp#L3350-L3504), [group creation](https://github.com/cataclysmbn/Cataclysm-BN/blob/70879f9a39b3097abe8f4a88a477e36d378a13d0/src/item_group.cpp#L706-L754) and [repeat loop](https://github.com/cataclysmbn/Cataclysm-BN/blob/70879f9a39b3097abe8f4a88a477e36d378a13d0/src/item_group.cpp#L94-L134).
 
-## Reproduce a real balance regression
+## Synthetic native-format test
 
-[Bright Nights PR #10528](https://github.com/cataclysmbn/Cataclysm-BN/pull/10528) changed the route to reading or bifocal glasses. The exact mathematics for just the changed path (not game-wide rates):
-
-| Path | Before probability | After probability | Expected units before |
-|---|---:|---:|---:|
-| Adult | 0.16875% | 3.75% | 0.0016875 |
-| Child (old gate repeated child group twice) | 0.3356015625% | 3.75% | 0.003375 |
-
-Expected units and chance are different on the child path because two pairs can appear. Old child chance is 0.15 × [1 − (1 − 0.10 × 0.75 × 0.15)²]. The direct changed path is 0.10 × 0.75 × 0.50. Other possible routes are outside this result.
-
-The neutral bundled fixture under `examples/cataclysm/` reproduces the mathematical structure without redistributing upstream assets. To verify the original JSON, download the following files from each pinned revision into separate directories:
-
-- Before: [165eead1fdee99d115ed9834e4db4058067415bd](https://github.com/cataclysmbn/Cataclysm-BN/tree/165eead1fdee99d115ed9834e4db4058067415bd)
-- After: [70879f9a39b3097abe8f4a88a477e36d378a13d0](https://github.com/cataclysmbn/Cataclysm-BN/tree/70879f9a39b3097abe8f4a88a477e36d378a13d0)
-- Paths: `data/json/monsterdrops/zombie_default.json`, `data/json/monsterdrops/zombie_child.json`, `data/json/itemgroups/Clothing_Gear/clothing.json`. Save with those filenames in the corresponding directory.
-
-```sh
-node tools/verify-cataclysm-case.cjs before-directory after-directory
-```
-
-The verifier extracts the changed paths from the original source, substitutes an empty branch for other exclusive choices to retain the denominator, and evaluates the actual glasses group. It fails if the pinned numbers differ. The test is explicitly a path-level projection, not a claim about all spawns.
+`examples/cataclysm` contains fictional groups. The single gate chooses a token with probability 8% before; the repeated gate has probability 12.8%. Both are 30% after. Import with roots single_cache,double_cache and target tokens=blue_token,green_token. This demonstrates supported grammar, not a complete game integration.

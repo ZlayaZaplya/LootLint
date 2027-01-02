@@ -20,6 +20,7 @@ function summary(r,status,reportName){
    if(missing.length>20)s+='- See JSON for remaining processes.\n';
    s+='\n';
  }
+ if(r.coverage){s+="## Coverage (known / total)\n\n";for(const [metric,x] of Object.entries(r.coverage))if(x.total)s+="- "+metric+" · "+x.known+"/"+x.total+"\n";s+="\n";}
  for(const [i,part] of r.review.en.entries()){
    s+='## '+part.title+'\n\n';
    for(const line of part.lines)s+='- '+escape(line)+'\n';

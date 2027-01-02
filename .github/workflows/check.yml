@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test test_web.cjs test_audit.cjs test_cataclysm.cjs test_audit_ui.cjs test_ci.cjs test_probabilities.cjs test_deep.cjs test_interchange.cjs test_reliability.cjs test_review.cjs test_field.cjs test_workspace.cjs test_wizard.cjs
+      - run: node --test test*.cjs
   action-smoke:
     runs-on: ubuntu-latest
     steps:
@@ -35,8 +35,8 @@ jobs:
           format: cataclysm-bn
           current: examples/cataclysm/after.json
           baseline: examples/cataclysm/before.json
-          roots: adult_bag,child_bag
-          targets: corrective=reading,bifocal
+          roots: single_cache,double_cache
+          targets: tokens=blue_token,green_token
       - uses: actions/upload-artifact@v4
         with:
           name: lootlint-report

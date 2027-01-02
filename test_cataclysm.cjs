@@ -8,23 +8,23 @@ const vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
 const audit=require('./docs/audit.js');
 const convert=require('./docs/cataclysm.js');
-const target={id:'corrective',items:['reading','bifocal']};
-const opts={roots:['adult_bag','child_bag'],targets:[target]};
+const target={id:'tokens',items:['blue_token','green_token']};
+const opts={roots:['single_cache','double_cache'],targets:[target]};
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-12,actual+' != '+expected);
 const row=(r,id)=>r.tables.find(t=>t.id===id);
 const reward=(r,id,item)=>row(r,id).rewards.find(x=>x.item===item);
 const hit=(r,id)=>row(r,id).targets[0];
 const group=(id,subtype,entries)=>({type:'item_group',id,subtype,entries});
 const example=which=>require('./examples/cataclysm/'+which+'.json');
-test('real-path-inspired neutral regression: exclusive, collection, repeated gates and union',()=>{
+test('synthetic native-format regression: exclusive, collection, repeated gates and union',()=>{
  const old=convert([example('before')],opts), current=convert([example('after')],opts);
  const r0=audit(old),r1=audit(current,old);
- near(hit(r0,'adult_bag').probability,.0016875);
- near(hit(r0,'child_bag').probability,.003356015625);
- near(hit(r0,'child_bag').expected_units,.003375);
- near(hit(r1,'adult_bag').probability,.0375);
- near(hit(r1,'child_bag').probability,.0375);
- assert.ok(r1.changes.some(c=>c.table==='child_bag'&&c.target==='corrective'&&c.metric==='probability'));
+ near(hit(r0,'single_cache').probability,.08);
+ near(hit(r0,'double_cache').probability,.128);
+ near(hit(r0,'double_cache').expected_units,.16);
+ near(hit(r1,'single_cache').probability,.3);
+ near(hit(r1,'double_cache').probability,.3);
+ assert.ok(r1.changes.some(c=>c.table==='double_cache'&&c.target==='tokens'&&c.metric==='probability'));
  assert.ok(r1.import_info.notes.some(s=>s.includes('inferred')));
  assert.ok(r1.baseline_import_info);
 });
@@ -46,14 +46,14 @@ test('uniform count range incl zero, zero quantity occupies distribution weight'
  near(reward(r,'child','a').probability,.5);
 });
 test('combined target is a union, not the sum of marginal odds',()=>{
- const c=audit(convert([[group('root','collection',[{item:'reading',prob:30},{item:'bifocal',prob:20}])]],{targets:[target]}));
+ const c=audit(convert([[group('root','collection',[{item:'blue_token',prob:30},{item:'green_token',prob:20}])]],{targets:[target]}));
  near(hit(c,'root').probability,.44);near(hit(c,'root').expected_units,.5);
  assert.equal(c.tables[0].rewards.length,2);
 });
 test('same target name with changed membership is not compared',()=>{
- const p=convert([[group('root','collection',[{item:'reading',prob:30},{item:'bifocal',prob:20}])]],{targets:[target]});
- const other={...p,targets:[{...target,items:['reading']}]};
- assert.ok(!audit(p,other).changes.some(x=>x.target==='corrective'));
+ const p=convert([[group('root','collection',[{item:'blue_token',prob:30},{item:'green_token',prob:20}])]],{targets:[target]});
+ const other={...p,targets:[{...target,items:['blue_token']}]};
+ assert.ok(!audit(p,other).changes.some(x=>x.target==='tokens'));
 });
 test('shortcuts, old format, defaults, disabled entries / empty group',()=>{
  const p=convert([[{type:'item_group',id:'legacy',items:[['a',1],['b',3]]},
@@ -114,11 +114,11 @@ test('converter CLI -> audit CLI, errors and empty stdout when unsupported',()=>
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'lootlint-test-'));
  try{
   for(const which of ['before','after']){
-   const p=run('import-cataclysm.cjs','examples/cataclysm/'+which+'.json','--root','child_bag','--target','corrective=reading,bifocal');
+   const p=run('import-cataclysm.cjs','examples/cataclysm/'+which+'.json','--root','double_cache','--target','tokens=blue_token,green_token');
    assert.equal(p.status,0,p.stderr);fs.writeFileSync(path.join(tmp,which+'.json'),p.stdout);
   }
   const r=run('audit.cjs',path.join(tmp,'after.json'),path.join(tmp,'before.json'));
-  assert.equal(r.status,0,r.stderr);near(hit(JSON.parse(r.stdout),'child_bag').probability,.0375);
+  assert.equal(r.status,0,r.stderr);near(hit(JSON.parse(r.stdout),'double_cache').probability,.3);
   const nope=run('import-cataclysm.cjs','examples/cataclysm/after.json','--root','nope');
   assert.equal(nope.status,2);assert.equal(nope.stdout,'');assert.match(nope.stderr,/unknown item group/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}

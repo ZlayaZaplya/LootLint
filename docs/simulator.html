@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LootLint · Drop simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111c;color:#edf4ff;font:15px/1.5 system-ui,sans-serif;--mint:#54eabb;--line:#2a384c;--soft:#a5b7cd;color-scheme:dark}
+main,nav{max-width:1220px;margin:auto;padding:0 4%}header{border-bottom:1px solid var(--line);background:#101827}nav,.row,.tools,.brand,.key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{min-height:74px;padding-block:12px}.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:0}.brand svg{margin-right:10px}em{color:var(--mint);font-style:normal}small,label,.dim,footer{color:var(--soft);font-size:13px}small{font-weight:500;letter-spacing:0;margin-left:12px}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px;margin:0}h2{font-size:18px;margin:0;letter-spacing:-.4px}p{margin:6px 0}.intro{margin:30px 0 20px}
+button,input,select{font:inherit;border:1px solid #394960;border-radius:9px;color:inherit;background:#182538;min-width:0;padding:9px 13px}button,select{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}input{background:#0d1624;width:100%;font-variant-numeric:tabular-nums}input:invalid,[aria-invalid=true]{border-color:#ff8c76}button:focus-visible,input:focus,select:focus{outline:2px solid #69bfff;outline-offset:1px}.go{background:var(--mint);border-color:transparent;color:#09241e;font-weight:750}.go:hover{background:#8ff6d6}
+.panel,article{background:#121d2d;border:1px solid var(--line);border-radius:16px;padding:21px;min-width:0}.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:18px;margin-top:18px}.stack{display:grid;gap:18px;align-content:start}.run{display:flex;gap:14px;align-items:end;flex-wrap:wrap}.run label{flex:1;min-width:98px}.run label:first-child{flex:1.6}.run input,.run select{width:100%;margin-top:5px;font-size:15px;color:white;height:43px}.run button{height:43px;min-width:140px}
+.tabs{display:flex;gap:6px;padding:4px;background:#0b1421;border-radius:11px;margin:18px 0}.tabs button{flex:1;background:none;color:var(--soft);border:0;font-size:14px;padding:9px 4px}.tabs .active{background:#26364b;color:white;font-weight:650}.mini{padding:6px 10px;font-size:13px}.remove{padding:5px 9px;background:none;border-color:transparent;color:#f5ab9e;font-size:18px}.scroll{overflow:auto;max-height:405px}table{width:100%;border-spacing:0 7px;font-size:14px;text-align:left;table-layout:fixed}td,th{padding:0 3px;overflow-wrap:anywhere}th{font-size:12px;color:var(--soft);font-weight:500}td input,td select{width:100%;padding:8px 6px}th:first-child{width:40%}th:last-child{width:36px}.drop{padding:22px 10px;border:1px dashed #49647d;text-align:center;border-radius:12px;display:block;width:100%;background:#101a29;color:var(--mint);margin-top:22px}.drop span{display:block;color:var(--soft);font-size:12px;margin-top:5px}body.drag .drop{border-color:var(--mint);background:#143735}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.metrics div{background:#0d1726;padding:14px;border-radius:12px;min-width:0;overflow-wrap:anywhere}.metrics strong{display:block;font:600 25px/1.6 ui-monospace,monospace;color:var(--mint)}.metrics div+div strong{color:#8ab9ff}.chart{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ring{position:relative;width:158px;height:158px;flex:none;margin:auto;border-radius:50%}.hole{position:absolute;inset:19px;border-radius:50%;background:#121d2d;display:grid;align-content:center;text-align:center}.hole b{font-size:25px}#legend{flex:1;min-width:180px;max-height:300px;overflow:auto}.key{width:100%;border:0;background:transparent;padding:6px;gap:8px;text-align:left}.key:hover,.key:focus{background:#233147}.dot{width:10px;height:10px;border-radius:3px}.key span:nth-child(2){flex:1;overflow-wrap:anywhere}.key b{font:14px monospace}
+.track{height:7px;background:#24354a;border-radius:6px;margin:16px 0;overflow:hidden}#progress{height:100%;background:var(--mint)}.result{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:6px;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.result span:not(:first-child){text-align:right}#notice,#errors{white-space:pre-line;color:#ffad91;overflow-wrap:anywhere}#notice:not(:empty),#errors:not(:empty){padding:12px 0}footer{margin:22px 0 35px}#detail{overflow-wrap:anywhere;margin-top:13px}.tools{gap:8px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.run button{flex:1}.panel,article{padding:15px}.intro{margin-top:18px}.tools{margin-block:4px}}
+@media(max-width:520px){.run label:first-child{flex-basis:100%}.run button{flex-basis:100%}.metrics strong{font-size:20px}.metrics div{padding:10px}.brand small{display:none}.chart{gap:10px}.ring{width:135px;height:135px}.result{font-size:12px}td input,td select{font-size:13px}.panel,article{padding:12px}nav{gap:5px}.intro .tools{width:100%}.intro button{flex:auto;font-size:13px}}
+</style>
+<header><nav><div class="brand"><svg width="37" height="37" viewBox="0 0 36 36" aria-hidden="true"><path fill="#ffc15c" d="M1 10h4V6h4V3h18v3h4v4h3v19H1z"/><path fill="#8b4628" d="M5 10h25v4H5zm0 9h25v7H5z"/><path fill="#ffe89e" d="M14 13h7v8h-7z"/><path fill="#54eabb" d="M20 20h16v16H20z"/><path stroke="#082526" stroke-width="3" fill="none" d="m23 27 4 4 6-7"/></svg>Loot<em>Lint</em><small>v1.1.0</small></div><div class="tools"><a href="audit.html" data-t="Economy audit|Аудит экономики"></a><button id="lang" class="mini">RU</button><a href="https://github.com/ZlayaZaplya/LootLint">GitHub ↗</a></div></nav></header>
+<main>
+<div class="row intro"><div><h1 data-t="Drop simulator|Симулятор наград"></h1><p class="dim" data-t="Edit weights and compare the odds with a simulated run.|Меняй веса и сравнивай расчёт с результатами открытий."></p></div><div class="tools"><button id="reset" data-t="Load demo|Пример"></button><button id="save" data-t="↓ Save project|↓ Проект"></button></div></div>
+<section class="panel run">
+<label><span data-t="Loot table|Таблица наград"></span><select id="table"></select></label>
+<label><span data-t="Openings|Открытия"></span><input id="draws" type="number" value="100000" min="1" max="1000000"></label>
+<label><span data-t="Seed|Сид"></span><input id="seed" value="42" type="number"></label>
+<button class="go" id="play" data-t="▶ Run simulation|▶ Запустить"></button>
+</section>
+<div id="notice" role="alert"></div>
+<div class="grid">
+<div class="stack"><article>
+<div class="row"><h2 data-t="Data editor|Редактор"></h2><button class="mini" id="newTable" data-t="+ Table|+ Таблица"></button></div>
+<div class="tabs"><button id="entries" data-t="Rewards|Награды"></button><button id="items" data-t="Item catalog|Предметы"></button></div>
+<div id="tableName" class="row"><input id="name" style="flex:1" aria-label="Table ID"><button id="del" class="remove" data-t="Delete|Удалить"></button></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><button id="add" class="mini"></button><button id="export" class="mini">↓ JSON</button></div>
+<div id="errors" role="alert"></div>
+<button id="drop" class="drop" data-t="↑ Drop JSON or choose files|↑ Перетащи JSON или выбери файлы"></button>
+<input hidden id="files" type="file" multiple accept=".json">
+<p class="dim" data-t="Open a saved project or select items.json and tables.json together. Files stay on this device.|Открой проект или выбери items.json и tables.json вместе. Обработка на устройстве."></p>
+</article></div>
+<div class="stack">
+<article><div class="row"><h2 data-t="Drop chances|Шансы выпадения"></h2><span id="status" class="dim"></span></div>
+<div class="metrics"><div><label data-t="Expected value|Расчётная стоимость"></label><strong id="ev">—</strong></div><div><label data-t="Sample mean|Средняя в опыте"></label><strong id="mean">—</strong></div></div>
+<div class="chart"><div class="ring" id="ring"><div class="hole"><b id="total"></b><span class="dim" data-t="items|предметов"></span></div></div><div id="legend"></div></div>
+<div id="detail" class="dim"></div><p id="missing" class="dim"></p></article>
+<article><div class="row"><h2 data-t="Simulation|Симуляция"></h2><button class="mini" id="report" data-t="↓ Report|↓ Отчёт"></button></div><div class="track"><div id="progress"></div></div>
+<div id="counter" class="dim" aria-live="polite"></div><div id="results"></div></article>
+</div></div>
+<footer data-t="One reward per opening · Relative weights · Prices per unit · JSON only|Одна награда за открытие · Относительные веса · Цена за штуку · Только JSON"></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let ru=false, tab='entries', index=0, project, current, running=false, token=0, dirty=false;
+const tr=s=>s.split('|')[ru?1:0], fmt=x=>x==null?'—':x.toLocaleString(ru?'ru-RU':'en-US',{maximumSignificantDigits:7});
+const pct=x=>fmt(x*100)+'%';
+const palette=['#54eabb','#76aaff','#ffbd62','#bb99ff','#ff8098','#58d6f7'];
+const color=i=>palette[i]||'hsl('+i*137.5+'deg 75% 70%)';
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function demo(){
+ const items=['coin','potion','ruby','crown','relic'].map((id,i)=>({id,price:[1,15,80,440,1200][i]}));
+ return {items,tables:[{id:'treasure_chest',entries:items.map(({id},i)=>({item:id,weight:[50,28,15,6,1][i],count:i?1:10}))}]};
+}
+const idOK=v=>typeof v==='string'&&v!==''&&v.trim()===v;
+const numeric=v=>Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER;
+function analyze(p){
+ const prices=new Map(),ids=new Set(),errors=[],out=[];
+ function check(ok,path,msg){if(!ok)errors.push(path+' · '+tr(msg))}
+ p.items.forEach(({id,price},i)=>{
+  check(idOK(id)&&!prices.has(id),'items['+i+'].id','Use a unique ID|Нужен уникальный ID');
+  check(price===undefined||(numeric(price)&&price>=0),'items['+i+'].price','Invalid price|Некорректная цена');
+  prices.set(id,price);
+ });
+ for(const [i,t] of p.tables.entries()){
+  const path='tables['+i+']';
+  check(idOK(t.id)&&!ids.has(t.id),path+'.id','Use a unique ID|Нужен уникальный ID');ids.add(t.id);
+  check(t.entries.length,path,'Empty table|Пустая таблица');
+  const map=new Map(),steps=[];let total=0;
+  t.entries.forEach(({item,weight,count=1},j)=>{
+   const loc=path+'.entries['+j+']';
+   check(prices.has(item)&&idOK(item),loc+'.item','Unknown item|Нет предмета');
+   check(numeric(weight)&&weight>0&&total+weight>total,loc+'.weight','Invalid or too small|Некорректный или слишком малый вес');
+   check(Number.isSafeInteger(count)&&count>0,loc+'.count','Positive integer required|Нужно целое число от 1');
+   if(errors.length)return;
+   if(!map.has(item))map.set(item,{item,weight:0,expected_units:0,hits:0,units:0,price:prices.get(item)});
+   const r=map.get(item);total+=weight;r.weight+=weight;
+   steps.push({limit:total,r,count,weight});
+  });
+  const rewards=[...map.values()],missing=rewards.filter(r=>r.price===undefined).map(r=>r.item);
+  for(const s of steps){s.r.expected_units+=s.weight/total*s.count}
+  for(const r of rewards)r.probability=r.weight/total;
+  const ev=missing.length?null:rewards.reduce((a,r)=>a+r.price*r.expected_units,0);
+  out.push({table:t.id,steps,total,rewards,missing,ev,n:0});
+ }
+ return {errors,out};
+}
+function randomSource(seed){
+ let x=seed>>>0;
+ return ()=>{x=(x+0x6D2B79F5)>>>0;let z=Math.imul(x^x>>>15,1|x);
+ z^=z+Math.imul(z^z>>>7,61|z);return ((z^z>>>14)>>>0)/4294967296};
+}
+function sample(a,n,rng){
+ const steps=a.steps;
+ for(let i=0;i<n;i++){
+  const v=rng()*a.total;let lo=0,hi=steps.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(v<steps[mid].limit)hi=mid;else lo=mid+1}
+  const s=steps[lo];s.r.hits++;s.r.units+=s.count;
+ }
+ a.n+=n;
+}
+function translate(){
+ document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=tr(n.dataset.t));
+}
+function change(){dirty=true;$('notice').textContent='';refresh()}
+function edit(){
+ const catalog=tab==='items',table=project.tables[index],list=catalog?project.items:table.entries;
+ $('table').replaceChildren(...project.tables.map((t,i)=>new Option(t.id,i)));
+ $('table').value=index;$('name').value=table.id;$('tableName').style.display=catalog?'none':'flex';
+ $('del').disabled=project.tables.length===1;
+ for(const t of ['items','entries'])$(t).className=t===tab?'active':'';
+ $('add').textContent=tr(catalog?'+ Item|+ Предмет':'+ Reward|+ Награда');
+ const fields=catalog?['id','price']:['item','weight','count'];
+ const names={id:'ID|ID',price:'Price|Цена',item:'Item|Предмет',weight:'Weight|Вес',count:'Count|Кол-во'};
+ const head=el('tr');for(const key of fields)head.append(el('th',tr(names[key])));head.append(el('th'));$('head').replaceChildren(head);
+ $('rows').replaceChildren();
+ list.forEach((row,i)=>{
+  const line=el('tr');
+  for(const key of fields){
+   const td=el('td'),input=el(key==='item'?'select':'input');td.append(input);line.append(td);
+   input.setAttribute('aria-label',tr(names[key])+' '+(i+1));
+   if(key==='item'){
+    const options=new Set(project.items.map(x=>x.id));if(!options.has(row.item))input.add(new Option('⚠ '+row.item,row.item));
+    for(const id of options)input.add(new Option(id,id));
+   }else if(key!=='id'){input.type='number';input.min=key==='count'?1:0;input.step=key==='count'?1:'any'}
+   input.value=row[key]===undefined?(key==='count'?1:''):(row[key]??'');
+   input.oninput=()=>{
+    if(key==='id'){
+     const old=row.id;
+     if(project.items.filter(x=>x.id===old).length===1)
+      for(const t of project.tables)for(const e of t.entries)if(e.item===old)e.item=input.value;
+    }
+    if(key==='price'&&input.value===''&&!input.validity.badInput)delete row.price;
+    else row[key]=input.type==='number'?(input.value===''?null:Number(input.value)):input.value;
+    change();
+   };
+  }
+  const td=el('td'),b=el('button','×','remove');b.disabled=list.length===1;
+  b.setAttribute('aria-label',tr('Remove row|Удалить строку')+' '+(i+1));
+  b.onclick=()=>{list.splice(i,1);edit();change()};td.append(b);line.append(td);$('rows').append(line);
+ });
+}
+function refresh(){
+ token++;running=false;$('play').textContent=tr($('play').dataset.t);
+ const {errors,out}=analyze(project);current=errors.length?null:out[index];
+ $('errors').textContent=errors.slice(0,8).join('\n')+(errors.length>8?'\n+'+(errors.length-8):'');
+ $('status').textContent=current?'✓ '+tr('Valid|Проверено'):tr('Check data|Есть ошибки');
+ $('play').disabled=$('report').disabled=$('save').disabled=$('export').disabled=!current;
+ $('legend').replaceChildren();$('ev').textContent=fmt(current?.ev);$('total').textContent=fmt(current?.rewards.length);
+ $('ring').style.background='#26374d';$('detail').textContent=$('missing').textContent='';
+ if(current){
+  let angle=0;const segments=[];
+  current.rewards.forEach((r,i)=>{
+   const start=angle;angle+=r.probability*100;segments.push(color(i)+' '+start+'% '+angle+'%');
+   const b=el('button',null,'key'),dot=el('span',null,'dot');dot.style.background=color(i);
+   b.append(dot,el('span',r.item),el('b',pct(r.probability)));
+   b.onclick=b.onfocus=b.onmouseenter=()=>{
+    $('detail').textContent=r.item+' · '+tr('Units per opening|Штук за открытие')+' '+fmt(r.expected_units)+' · '+tr('Value|Стоимость')+' '+fmt(r.price==null?null:r.price*r.expected_units);
+   };$('legend').append(b);if(!i)b.onclick();
+  });
+  $('ring').style.background='conic-gradient('+segments.join(',')+')';
+  if(current.missing.length)$('missing').textContent=tr('Missing prices|Нет цены')+' · '+current.missing.join(', ');
+ }
+ results();
+}
+function mean(a){return !a?.n||a.missing.length?null:a.rewards.reduce((s,r)=>s+r.price*r.units,0)/a.n}
+$('ring').onclick=event=>{
+ const rect=$('ring').getBoundingClientRect();
+ const angle=(Math.atan2(event.clientX-rect.left-rect.width/2,rect.top+rect.height/2-event.clientY)/(2*Math.PI)+1)%1;
+ if(!current)return;
+ let sum=0;
+ for(const [i,r] of current.rewards.entries()){
+  sum+=r.probability;
+  if(angle<sum){$('legend').children[i].focus();break}
+ }
+};
+function results(){
+ const a=current,n=a?.n||0;$('mean').textContent=fmt(mean(a));$('results').replaceChildren();
+ $('progress').style.width=(n?100*n/a.target:0)+'%';
+ $('counter').textContent=n?fmt(n)+' / '+fmt(a.target)+' · '+tr('Seed|Сид')+' '+a.seed:tr('Run to compare observed and expected odds.|Запусти симуляцию для сравнения шансов.');
+ if(!n)return;
+ function line(values){const d=el('div',null,'result');for(const x of values)d.append(el('span',x));$('results').append(d)}
+ line(ru?['Предмет','Выпало','Штук','Частота']:['Item','Hits','Units','Frequency']);
+ for(const [i,r] of a.rewards.entries()){
+  line([r.item,fmt(r.hits),fmt(r.units),pct(r.hits/n)]);
+  const bar=el('div');
+  bar.style.cssText='height:3px;border-radius:4px;background:'+color(i)+';width:'+(100*r.hits/n)+'%';
+  $('results').append(bar);
+ }
+}
+$('play').onclick=()=>{
+ if(running){token++;running=false;results();$('play').textContent=tr($('play').dataset.t);$('report').disabled=false;return}
+ refresh();if(!current)return;
+ const target=$('draws').valueAsNumber,seed=$('seed').valueAsNumber;
+ if(!Number.isInteger(target)||target<1||target>1e6||!Number.isInteger(seed)||seed<0||seed>4294967295){
+  $('notice').textContent=tr('Openings 1–1,000,000 · Seed 0–4294967295|Открытия 1–1 000 000 · Сид 0–4294967295');return
+ }
+ const a=current;
+ if(a.steps.some(s=>!Number.isSafeInteger(s.count*target)||s.weight/a.total<1/4294967296)){
+  $('notice').textContent=tr('Quantity too large or probability too small for browser sampling. Use the CLI.|Для таких количеств или малых шансов используй CLI.');return
+ }
+ $('notice').textContent='';running=true;$('report').disabled=true;$('play').textContent=tr('Stop|Остановить');
+ const id=token,rng=randomSource(seed);a.seed=seed;a.target=target;
+ let last=0;
+ function frame(now){
+  if(token!==id)return;
+  sample(a,Math.min(target-a.n,Math.ceil(target/50)),rng);
+  if(now-last>80||a.n===target){results();last=now}
+  if(a.n<target)requestAnimationFrame(frame);
+  else{running=false;$('report').disabled=false;$('play').textContent=tr($('play').dataset.t)}
+ }
+ requestAnimationFrame(frame);
+};
+function download(name,data){
+ const link=el('a');link.download=name;link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+$('report').onclick=()=>{
+ const a=current;
+ download('report.json',{version:'1.1.0',table:a.table,expected_value:a.ev,missing_prices:a.missing,
+  draws:a.n,seed:a.seed,mean_value:mean(a),rewards:a.rewards.map(r=>({item:r.item,probability:r.probability,expected_units:r.expected_units,
+  hits:r.hits,units:r.units,frequency:a.n?r.hits/a.n:null}))});
+};
+$('save').onclick=()=>{download('lootlint.json',project);dirty=false};
+$('export').onclick=()=>{const key=tab==='items'?'items':'tables';download(key+'.json',project[key])};
+function unique(rows,base){let n=1;while(rows.some(r=>r.id===base+n))n++;return base+n}
+function reward(){return {item:project.items[0].id,weight:1,count:1}}
+$('add').onclick=()=>{
+ if(tab==='items')project.items.push({id:unique(project.items,'item_'),price:0});
+ else project.tables[index].entries.push(reward());
+ edit();change();$('rows').lastElementChild.querySelector('input,select').focus()
+};
+$('newTable').onclick=()=>{index=project.tables.length;project.tables.push({id:unique(project.tables,'table_'),entries:[reward()]});tab='entries';edit();change();$('name').select()};
+$('del').onclick=()=>{if(confirm(tr('Delete this table?|Удалить таблицу?'))){project.tables.splice(index,1);index=0;edit();change()}};
+$('name').oninput=()=>{project.tables[index].id=$('name').value;$('table').options[index].text=$('name').value;change()};
+$('table').onchange=()=>{index=Number($('table').value);edit();refresh()};
+for(const t of ['items','entries'])$(t).onclick=()=>{tab=t;edit()};
+$('lang').onclick=()=>{ru=!ru;translate();edit();$('notice').textContent='';refresh()};
+$('draws').oninput=$('seed').oninput=()=>{$('notice').textContent='';refresh()};
+function load(p){
+ if(dirty&&!confirm(tr('Replace unsaved edits?|Заменить несохранённые данные?')))return;
+ project=p;index=0;tab='entries';dirty=false;$('notice').textContent='';edit();refresh()
+}
+$('reset').onclick=()=>load(demo());
+function parseLootJSON(text){
+  const data=JSON.parse(text),stack=[];
+  for(const token of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?|[{}]/g)){
+    const part=token[0];
+    if(/^[-0-9]/.test(part)){
+      const n=Number(part);
+      if(!Number.isFinite(n)||(n===0&&/[1-9]/.test(part.split(/e/i)[0])))throw Error('JSON number out of range');
+    }
+    else if(part==='{')stack.push(new Set());
+    else if(part==='}')stack.pop();
+    else if(part.endsWith(':')){
+      const key=JSON.parse(part.slice(0,-1)),keys=stack.at(-1);
+      if(key!=='//'&&keys.has(key)){
+        const line=text.slice(0,token.index).split('\n').length;
+        throw Error('Duplicate JSON key '+JSON.stringify(key)+' · line '+line);
+      }
+      keys.add(key);
+    }
+  }
+  return data;
+}
+function parseFiles(data){
+ const p=data.length===1?data[0]:{items:data.find(x=>Array.isArray(x)&&!x.some(r=>Array.isArray(r?.entries))),tables:data.find(x=>Array.isArray(x)&&x.some(r=>Array.isArray(r?.entries)))};
+ const records=a=>Array.isArray(a)&&a.length&&a.every(r=>r&&typeof r==='object'&&!Array.isArray(r));
+ if(!p||!records(p.items)||!records(p.tables)||!p.items.every(r=>typeof r.id==='string'&&(r.price===undefined||typeof r.price==='number'))||
+ !p.tables.every(t=>(t.mode===undefined||t.mode==='distribution')&&typeof t.id==='string'&&records(t.entries)&&t.entries.every(e=>!('table' in e)&&!('probability' in e)&&typeof e.item==='string'&&typeof e.weight==='number'&&(e.count===undefined||typeof e.count==='number'))))
+ throw Error(tr('Expected a project or two non-empty arrays of items and tables. Check IDs and numeric fields.|Нужен проект или два непустых массива предметов и таблиц. Проверь ID и числовые поля.'));
+ return p;
+}
+async function openFiles(files){
+ try{
+  if(!files.length)return;
+  if(files.length>2||files.some(f=>f.size>2000000))throw Error(tr('Choose one project or two files up to 2 MB each.|Выбери проект или два файла до 2 МБ каждый.'));
+  load(parseFiles(await Promise.all(files.map(async f=>parseLootJSON((await f.text()).replace(/^\uFEFF/,''))))));
+ }catch(e){$('notice').textContent=tr('Import failed · |Ошибка импорта · ')+e.message}
+}
+$('drop').onclick=()=>$('files').click();
+$('files').onchange=()=>{openFiles([...$('files').files]);$('files').value=''};
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')};
+document.ondragleave=()=>document.body.classList.remove('drag');
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');openFiles([...e.dataTransfer.files])};
+window.addEventListener('beforeunload',event=>{
+ if(dirty){event.preventDefault();event.returnValue=''}
+});
+translate();load(demo());
+</script></html>

@@ -1,4 +1,4 @@
-/* LootLint 1.0.0: explanatory next steps; never apply balancing changes automatically. */
+/* LootLint 1.1.0: explanatory next steps; never apply balancing changes automatically. */
 'use strict';
 function addLootRecommendations(findings,groups,changes,econChanges){
  const bilingual=(en,ru)=>({en,ru});
@@ -8,6 +8,7 @@ function addLootRecommendations(findings,groups,changes,econChanges){
   MISSING_SELL:bilingual('Provide resale prices or leave profit unevaluated.','Укажите цены продажи или оставьте прибыль неизвестной.'),
   NO_DROP:bilingual('Check whether this item should drop from the selected roots; purchases and crafting may be separate sources.','Проверьте, должно ли это выпадать из выбранных корней. Покупка и крафт могут быть отдельными источниками.'),
   UNREACHABLE_ITEM:bilingual('Check the intended acquisition route, add the missing modeled source or remove an obsolete catalog entry.','Проверьте путь получения, добавьте недостающий источник в модель или удалите устаревшую запись.'),
+  ACQUISITION_GAINED:bilingual('Check the newly available source against intended progression.','Сверьте открывшийся путь с планом прогрессии.'),
   ACQUISITION_LOST:bilingual('Trace the previous route and restore it if the item is supposed to remain obtainable.','Проверьте прежний путь получения и восстановите его, если предмет должен оставаться доступным.'),
   REACHABILITY_UNVERIFIABLE:bilingual('Resolve invalid root references before drawing a conclusion about availability.','Исправьте корневые ссылки, прежде чем оценивать доступность.'),
   TRADE_GAIN:bilingual('Review the listed purchase/craft/sale chain, including fees, stock limits and price assumptions.','Проверьте цепочку покупки, крафта и продажи, комиссии, лимиты и цены.'),

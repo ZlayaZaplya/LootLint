@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def unique(pairs):
@@ -26,7 +26,13 @@ def read(path):
     if path.suffix.lower() == ".json":
         def invalid(token):
             raise ValueError(f"invalid JSON number {token}")
-        return json.loads(text, object_pairs_hook=unique, parse_constant=invalid)
+        def decimal(token):
+            value = float(token)
+            mantissa = token.lower().split("e")[0]
+            if not math.isfinite(value) or (value == 0 and any(c in "123456789" for c in mantissa)):
+                raise ValueError(f"JSON number out of range: {token}")
+            return value
+        return json.loads(text, object_pairs_hook=unique, parse_constant=invalid, parse_float=decimal)
     if path.suffix.lower() not in (".yaml", ".yml"):
         raise ValueError("expected .json, .yaml or .yml")
     try:
@@ -86,6 +92,8 @@ def validate(items, tables):
             fail("PRICE", path + ".price", "expected a non-negative number")
 
     for path, table in records(tables, "tables"):
+        if table.get("mode", "distribution") != "distribution":
+            fail("MODE", path + ".mode", "flat CLI only supports distributions; use audit.cjs")
         entries = table.get("entries")
         if not isinstance(entries, list) or not entries:
             fail("EMPTY", path + ".entries", "expected at least one reward")
@@ -95,6 +103,8 @@ def validate(items, tables):
             if not isinstance(entry, dict):
                 fail("OBJECT", loc, "expected a reward object")
                 continue
+            if "probability" in entry or "table" in entry:
+                fail("MODE", loc, "nested or independent roll fields require audit.cjs")
             ref = entry.get("item")
             if not valid_id(ref):
                 fail("REF", loc + ".item", "expected an item ID")

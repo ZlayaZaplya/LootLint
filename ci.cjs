@@ -23,7 +23,7 @@ function main(){
  const current=arg('CURRENT'),baseline=arg('BASELINE'),format=arg('FORMAT','lootlint');
  if(!current)throw Error(usage);
  if(!['lootlint','cataclysm-bn','interchange','workspace'].includes(format))throw Error('Unknown format: '+format);
- const threshold=Number(arg('THRESHOLD','20')),strict=arg('FAIL_ON_WARNING','false');
+ const threshold=require('./tools/threshold.cjs')(arg('THRESHOLD','20')),strict=arg('FAIL_ON_WARNING','false');
  if(!['true','false'].includes(strict))throw Error('FAIL_ON_WARNING must be true or false');
  const roots=split(arg('ROOTS'),','),targets=split(arg('TARGETS'),';').map(s=>{
   const i=s.indexOf('=');if(i<=0)throw Error('Target needs name=item1,item2');return {id:s.slice(0,i).trim(),items:split(s.slice(i+1),',')};
@@ -50,7 +50,9 @@ function main(){
  const source=policy?'external':pair?.policy?'workspace':currentProject?.policies!==undefined?'project':'none';
  if(policy)currentProject.policies=read(policy);
  else if(pair?.policy)currentProject.policies=pair.policy;
- const r=audit(currentProject,pair?pair.baseline:baseline?load(baseline,catalogBefore):null,threshold,source);
+ const prior=pair?pair.baseline:baseline?load(baseline,catalogBefore):null;
+ if(baseline && prior===null)throw Error('Invalid baseline');
+ const r=audit(currentProject,prior,threshold,source);
  const failed=r.findings.some(f=>f.level==='error'||(strict==='true'&&f.level==='warning'));
  fs.mkdirSync(path.dirname(reportPath),{recursive:true});
  // Create in the destination directory, then rename atomically.

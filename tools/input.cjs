@@ -1,7 +1,15 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
+function budget(){
+ let remaining=100000000,count=0;
+ return file=>{
+  const s=fs.statSync(file);
+  if(!s.isFile()||++count>10000||(remaining-=s.size)<0)throw Error('Expected regular files, up to 100 MB and 10000 files per input');
+ };
+}
 function read(file) {
+  budget()(file);
   try{return require('../docs/importers.js').parseJSON(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''),require('node:path').basename(file));}
   catch(e){throw Error(file+': '+e.message);}
 }
@@ -19,20 +27,22 @@ function collect(input) {
 function readDocuments(inputs){
  const files=[...new Set(inputs.flatMap(collect).map(f=>path.resolve(f)))];
  if(!files.length)throw Error('No JSON files found');
+ files.forEach(budget());
  return files.map(read);
 }
 function readInterchange(dir){
+ const check=budget();
  const allowed=/^(?:project\.json|items\.(?:json|csv)|tables\.(?:json|csv)|recipes\.json|config\.json|economy\.json|policies\.json)$/i;
  if(!fs.lstatSync(dir).isDirectory())throw Error('Interchange input must be a directory');
  return fs.readdirSync(dir).filter(n=>allowed.test(n)).map(name=>{
   const file=path.join(dir,name);if(!fs.lstatSync(file).isFile())throw Error(file+': expected regular file');
-  return {name,text:fs.readFileSync(file,'utf8')};
+  check(file);return {name,text:fs.readFileSync(file,'utf8')};
  });
 }
-module.exports={read,readDocuments,readInterchange};
+module.exports={budget,read,readDocuments,readInterchange};
 
 function readWorkspace(dir){
- const files=[];
+ const files=[],check=budget();
  function collect(folder,prefix){
   if(!fs.lstatSync(folder).isDirectory())throw Error('Expected a workspace directory');
   for(const name of fs.readdirSync(folder).sort()){
@@ -42,7 +52,7 @@ function readWorkspace(dir){
    }
    if(!/\.(json|csv)$/i.test(name))continue;
    if(!s.isFile())throw Error('Expected a regular file · '+full);
-   files.push({name:prefix+name,text:fs.readFileSync(full,'utf8')});
+   check(full);files.push({name:prefix+name,text:fs.readFileSync(full,'utf8')});
   }
  }
  collect(dir,'');

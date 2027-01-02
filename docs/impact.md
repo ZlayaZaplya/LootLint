@@ -27,12 +27,4 @@ Before: an unchanged root independently awards a token at 20% and calls a weight
 
 Derived change: +5⅓ percentage points, +14.81% relative, even below the 20% ordinary threshold. The report traces root → child → changed competitor weight 2→1, denominator 4→3. The acquisition-cost example separately shows an ore buy price change increasing the cost of ingot and charm, and reducing the unchanged polish process margin from 6 to 4.
 
-## Reproduce a pinned real weighted-table case
-
-[Bright Nights PR #10723](https://github.com/cataclysmbn/Cataclysm-BN/pull/10723) changed three of eleven weighted reward rows. The total dropped 555 → 335; eight unchanged rows gained 65.6716% relative odds. The verifier derives the weights from original game JSON, checks stable row identities and emits only anonymous reward IDs:
-- [Before snapshot](https://github.com/cataclysmbn/Cataclysm-BN/tree/474a0fe931c8fbf2429aec26a05120017304e958)
-- [After snapshot](https://github.com/cataclysmbn/Cataclysm-BN/tree/a3adf8cf74e1c127c5186320d1b33906714b29a8)
-
-Download the two source JSON files containing the named group referenced in the verifier and run node tools/verify-hidden-case.cjs before.json after.json. The neutral regression with anonymous IDs is part of test_deep.cjs. The original source is not bundled. This is a path-level game balance change, not proof it was unintended. Controls: proportional weight scaling or reorder causes no probability difference; an unresolved reference fails closed.
-
 Each nested explanation follows edges from a single snapshot. The report retains one representative path per modified descendant and sets paths_truncated on the change when more than 12 distinct candidates exist. These paths identify possible contributors. They do not assign intent or isolate the numerical contribution of each edit.

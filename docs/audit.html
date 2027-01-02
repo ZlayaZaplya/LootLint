@@ -78,14 +78,30 @@ summary{cursor:pointer}
  #wPreview tr td{display:grid;grid-template-columns:minmax(0,60%) minmax(0,40%);text-align:right;padding:4px 0;min-width:0;max-width:none;border:none}
  #wPreview td::before{content:attr(data-column);text-align:left;color:var(--soft);font-size:12px}
 }
+
+#labView label{display:grid;gap:4px;min-width:0;max-width:100%;font-size:13px}
+#labView input,#labView select{min-width:0;max-width:100%;width:100%}
+#labView .actions{align-items:end;margin:12px 0}
+#labView .actions label{flex:1 1 140px}
+#labView .panel{min-width:0;overflow-wrap:anywhere}
+#labView progress{width:100%;accent-color:var(--mint)}
+#labView .flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;gap:4px;margin:6px 0}
+.flow span{padding:8px;background:#1d3045;border-radius:8px}
+.flow b{text-align:center;color:var(--mint)}
+#edges,#gaps,#historyRows{max-height:420px;overflow:auto}
+#forecast{white-space:pre-line;color:var(--mint);font-variant-numeric:tabular-nums}
+#historyStatus{white-space:pre-line}
+.starter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;margin:6px 0 18px;padding:16px;border-radius:12px;background:#112639;color:var(--soft);font-size:14px}.starter strong{color:var(--mint);font-size:15px}
+#potion{border-color:var(--mint);color:var(--mint)}
 </style>
-<header><nav><div class="brand"><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#72e2c2" d="M15 1 28 8 15 15 2 8Z"/><path fill="#429f9c" d="M2 11 14 17.5V29L2 22Z"/><path fill="#93afa9" d="M17 17.5 28 11v11l-11 7Z"/><path d="m10 8 4 2 6-4" stroke="#112829" stroke-width="2" fill="none"/></svg>Loot<span>Lint</span><small>v1.0.0</small></div><div class="actions"><a href="index.html" data-t="Drop simulator|Симулятор"></a><button id="lang">RU</button><a href="audit.md" data-t="Guide ↗|Справка ↗"></a></div></nav></header>
+<header><nav><div class="brand"><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#72e2c2" d="M15 1 28 8 15 15 2 8Z"/><path fill="#429f9c" d="M2 11 14 17.5V29L2 22Z"/><path fill="#93afa9" d="M17 17.5 28 11v11l-11 7Z"/><path d="m10 8 4 2 6-4" stroke="#112829" stroke-width="2" fill="none"/></svg>Loot<span>Lint</span><small>v1.1.0</small></div><div class="actions"><a href="simulator.html" data-t="Drop simulator|Симулятор"></a><button id="lang">RU</button><a href="audit.md" data-t="Guide ↗|Справка ↗"></a></div></nav></header>
 <main>
-<div class="intro row"><div><h1 data-t="Economy audit|Аудит экономики"></h1><p class="hint" data-t="Compare releases, follow nested drops and trace profitable trades.|Сравнивай версии, проверяй вложенные награды и прибыльные сделки."></p></div><div class="actions"><button id="demo" data-t="Basic demo|Базовый пример"></button><button id="demoImpact" data-t="Impact demo|Побочные эффекты"></button><button id="demoCargo" data-t="Cargo bounty|Заказ на мелки"></button></div></div>
-<div class="workspace row"><div class="actions"><button class="primary" id="wOpen" aria-controls="wizard" aria-expanded="false" data-t="Import wizard|Мастер импорта"></button><button id="pickPair" data-t="Open comparison|Открыть сравнение"></button><button id="pickFolder" data-t="Open folder|Открыть папку"></button></div>
+<div class="intro row"><div><h1 data-t="Which rewards changed?|Какие награды изменились?"></h1><p class="hint" data-t="Import two loot sheets, check an untouched reward and export JSON. Your files stay here.|Загрузите две таблицы, проверьте нетронутую награду и скачайте JSON. Файлы остаются у вас."></p></div><div class="actions"><button id="demo" data-t="Basic demo|Базовый пример"></button><button id="demoImpact" data-t="Impact demo|Побочные эффекты"></button><button id="demoCargo" data-t="Trade margin|Маржа сделки"></button></div></div>
+<div class="workspace row"><div class="actions"><button class="primary" id="wOpen" aria-controls="wizard" aria-expanded="false" data-t="Import wizard|Мастер импорта"></button><button id="potion" data-t="Try Potion demo|Пример с зельем"></button><button id="pickPair" data-t="Open comparison|Открыть сравнение"></button><button id="pickFolder" data-t="Open folder|Открыть папку"></button></div>
 <input id="pairInput" type="file" accept=".json,.csv" multiple hidden><input id="folderInput" type="file" webkitdirectory multiple hidden>
 <span id="loadState" role="status" class="hint"></span>
 </div>
+<div class="starter"><div><strong data-t="1 · Import wizard|1 · Мастер импорта"></strong><br><span data-t="Current + previous CSV, TSV or flat JSON. Check IDs and roll type.|Сейчас и до. CSV, TSV или плоский JSON. Сверьте ID и механику."></span></div><div><strong data-t="2 · Changes → Potion|2 · Изменения → Potion"></strong><br><span data-t="Demo only · Sword gains weight. Potion stays at 40 but drops from 80% to 72.73%.|В демо вырос вес меча. Вес зелья остался 40, шанс упал с 80% до 72,73%."></span></div><div><strong data-t="3 · Export JSON|3 · Скачать JSON"></strong><br><span data-t="Save the full audit, even when results are filtered.|В файл войдёт весь отчёт, даже если включён фильтр."></span></div></div>
 <section id="wizard" class="panel" hidden>
 <div class="row"><h2 data-t="Import a loot sheet|Импорт таблицы лута"></h2><button id="wClose" data-t="Close|Закрыть"></button></div>
 <h3 data-t="1 · Choose your exports|1 · Выберите файлы"></h3>
@@ -102,12 +118,13 @@ summary{cursor:pointer}
 <div id="wMapping"><label><span data-t="Roll type *|Механика *"></span><select id="wMode">
 <option value="" data-t="Choose…|Выбрать…"></option>
 <option value="weight" data-t="One draw · weights|Один выбор · веса"></option>
+<option value="weight-disabled" data-t="Weights · 0 disables a row|Веса · 0 отключает строку"></option>
 <option value="fraction" data-t="Independent · 0–1|Независимые · 0–1"></option>
 <option value="percent" data-t="Independent · 0–100%|Независимые · 0–100%"></option>
 </select></label></div>
 <div class="actions"><button id="wSave" data-t="Save mapping|Сохранить профиль"></button><button id="wLoad" data-t="Load mapping|Загрузить профиль"></button><input type="file" accept=".json" id="wProfile" hidden></div>
 <h3 data-t="3 · Review and audit|3 · Проверьте и запустите аудит"></h3>
-<div id="wPreview"></div><div id="wSummary" role="status"></div>
+<p class="hint" data-t="Before applying, verify IDs, roll type and ignored columns. Weights compete in one pool. Independent chances can all succeed. Blank prices are unknown, zero is known.|Перед запуском проверьте ID, механику и пропущенные колонки. Веса конкурируют за один выбор. Независимые броски могут сработать вместе. Пустая цена неизвестна, ноль задан явно."></p><div id="wPreview"></div><div id="wSummary" role="status"></div>
 <p class="hint" data-t="The preview shows up to five rows per file. Applying replaces both snapshots and clears the policy editor. Download the converted JSON for the CLI.|Показано до пяти строк на файл. Запуск заменит оба снимка и очистит редактор правил. Для CLI скачайте преобразованный JSON."></p>
 <div class="actions"><button id="wApply" class="primary" data-t="Use data and run audit|Применить и проверить"></button><button id="wJson">after.json ↓</button><button id="wBase">before.json ↓</button></div>
 </div>
@@ -136,8 +153,32 @@ summary{cursor:pointer}
 <button id="tabFindings" data-t="Findings|Замечания"></button>
 <button id="tabChanges" data-t="Changes|Изменения"></button>
 <button id="tabEconomy" data-t="Economy &amp; rules|Экономика и правила"></button>
+<button id="tabLab" data-t="Analysis|Анализ"></button>
 <button id="tabTables" data-t="Tables|Таблицы"></button>
 </div>
+<div id="labView">
+<div class="dual">
+<section class="panel"><h2 data-t="Data coverage|Полнота данных"></h2>
+<p class="hint" data-t="Known / total in this snapshot. Missing optional fields are not errors.|Известно / всего в текущем снимке. Необязательные поля могут быть пустыми."></p><div id="gaps"></div></section>
+<section class="panel" id="player"><h2 data-t="First drop|Первая награда"></h2>
+<p class="hint" data-t="Independent openings with constant odds. No pity or cooldown changes.|Независимые открытия с постоянным шансом. Без накопительных гарантий и изменения интервалов."></p>
+<label><span data-t="Table|Таблица"></span><select id="planTable"></select></label>
+<label><span data-t="Item|Предмет"></span><select id="planItem"></select></label>
+<div class="actions"><label><span data-t="Openings|Открытий"></span><input id="tries" type="number" step="any" value="10"></label><label><span data-t="Min per opening|Минут на открытие"></span><input id="minutes" type="number" step="any" value="2"></label><label><span data-t="Goal %|Цель %"></span><input id="goal" type="number" step="any" value="90"></label></div>
+<div id="forecast" role="status"></div></section></div>
+<section class="panel"><h2 data-t="Dependency graph|Граф зависимостей"></h2>
+<p class="hint" data-t="Follow outgoing links. Recipes and processes can require other inputs. Links alone do not prove availability.|Исходящие связи. Рецептам и процессам могут требоваться другие ресурсы. Связь не доказывает доступность."></p>
+<select aria-label="Start" id="graphStart"></select><div id="edges"></div></section>
+<section class="panel"><h2 data-t="Release history|История версий"></h2>
+<p class="hint" data-t="Choose 2–30 native JSON snapshots, 20 MB total. Initial preview by filename. Verify oldest first, then adjust below. Uses the report threshold. Separate from open snapshots.|Выберите 2–30 JSON-снимков LootLint, до 20 МБ. Предпросмотр по именам. Проверьте, что первым стоит самый ранний снимок. Используется порог отчёта. Открытые снимки сохранятся."></p>
+<input id="versions" aria-label="JSON" type="file" multiple accept=".json">
+<div id="orderBox" hidden>
+<div class="actions"><button id="bySelection" data-t="Picker order|Как в диалоге"></button><button id="byName" data-t="By filename|По имени"></button><button id="saveOrder" data-t="Save order|Сохранить порядок"></button></div>
+<label><span data-t="Restore order by filename|Восстановить порядок по именам"></span><input type="file" id="restoreOrder" accept=".json"></label>
+<ol id="fileOrder" style="overflow-wrap:anywhere"></ol><p id="orderError" role="alert"></p></div>
+<p id="historyStatus" role="status"></p>
+<div class="actions"><button id="stopHistory" hidden data-t="Cancel|Отменить"></button><button id="saveHistory" hidden data-t="Download history|Скачать историю"></button></div>
+<div id="historyRows"></div></section></div>
 <div id="overviewView"><div id="review" aria-live="polite"></div></div>
 <div id="findingsView"><div class="tools"><input type="search" id="findSearch" aria-label="Findings"><select id="level" aria-label="Severity"><option value="" data-t="All levels|Все уровни"></option><option value="error" data-t="Errors|Ошибки"></option><option value="warning" data-t="Warnings|Предупреждения"></option><option value="info" data-t="Info|Сведения"></option></select></div>
 <article class="panel"><h2 data-t="Findings|Результаты проверки"></h2><div id="alerts"></div></article>
@@ -151,6 +192,7 @@ summary{cursor:pointer}
 </div></section>
 <footer data-t="Trade estimates assume repeatable purchases and sales. Check limits, cooldowns and fees in your game. A dash means insufficient data.|Расчёт сделок предполагает повторные покупки и продажи. Учитывай лимиты, задержки и комиссии в игре. Прочерк означает, что данных недостаточно."></footer>
 </main>
+<script src="lab.js"></script>
 <script src="impact.js"></script>
 <script src="economy.js"></script>
 <script src="policies.js"></script>
@@ -191,7 +233,7 @@ const causeLabel={
  OPENING_COST_EDIT:'Opening cost edited|Изменена цена открытия',DIRECT_BUY_EDIT:'Purchase price edited|Изменена цена покупки',UPSTREAM_BUY_EDIT:'Ingredient price edited|Изменена цена ресурса',
  UPSTREAM_RECIPE_EDIT:'Upstream recipe edited|Изменён промежуточный рецепт',UPSTREAM_PROCESS_EDIT:'Upstream process edited|Изменён промежуточный процесс',
  DIRECT_PROCESS_EDIT:'Process edited|Изменён процесс',UPSTREAM_ACQUISITION_COST:'Upstream acquisition cost|Изменилась стоимость ресурса',UPSTREAM_COST_PATH:'Acquisition path|Цепочка получения',
- UPSTREAM_SELL_EDIT:'Output resale edited|Изменилась цена продажи',MODELED_FLOW_EDIT:'Modeled flow edited|Изменён расчёт потока',UNAVAILABLE_INPUT:'Missing input source|Нет источника ресурса',ACQUISITION_PATH_LOST:'Acquisition path lost|Потерян путь получения'
+ UPSTREAM_SELL_EDIT:'Output resale edited|Изменилась цена продажи',MODELED_FLOW_EDIT:'Modeled flow edited|Изменён расчёт потока',UNAVAILABLE_INPUT:'Missing input source|Нет источника ресурса',ACQUISITION_PATH_GAINED:'Acquisition path opened|Появился путь получения',ACQUISITION_PATH_LOST:'Acquisition path lost|Потерян путь получения'
 };
 const cause=r=>tr(causeLabel[r.code]??(r.code+'|'+r.code));
 function reasonText(r){
@@ -210,6 +252,7 @@ function statusLabel(){
    tr('Select before.json + after.json together · policies.json optional|Выберите вместе before.json и after.json · можно добавить policies.json');
 }
 function invalidate(){
+ if(typeof stopTimeline==='function')stopTimeline();
  pairGeneration++;
  $('run').disabled=false;report=null;statusLabel();
  dirty=true;$('report').hidden=true;$('export').disabled=true;$('error').textContent='';
@@ -251,7 +294,7 @@ for(const id of ['baseline','current']){
    if(mine!==generation)return;
    if(generic)editor.value=JSON.stringify(importProjectFiles(files.map((f,i)=>({name:f.name,text:raws[i]}))),null,2);
    else {const parsed=raws.map(raw=>parseLootJSON(raw));editor.value=cat?JSON.stringify(parsed.flatMap(x=>Array.isArray(x)?x:[x]),null,2):raws[0];}
-   filename.textContent=files.length===1?files[0].name:files.length+(generic?tr(' files',' файлов'):' JSON');
+   filename.textContent=files.length===1?files[0].name:files.length+(generic?tr(' files| файлов'):' JSON');
    if(id==='current' && $('baselineFile').dataset.demo==='1')clearBase();
    filename.dataset.demo='';statusLabel();
   }catch(e){if(mine===generation)$('error').textContent=e.message}
@@ -264,13 +307,15 @@ for(const id of ['baseline','current']){
 }
 function clearBase(){$('baseline').oninput();$('baseline').value='';$('baselineFile').textContent='—';$('baselineFile').dataset.demo='';invalidate()}
 $('clear').onclick=clearBase;$('threshold').oninput=invalidate;
+let labData;
 let activeView='overview',pages={},policySource='external';
-const views=['overview','findings','changes','economy','tables'];
+const views=['overview','findings','changes','economy','tables','lab'];
 function switchView(next){
  if(!report)return;
  const noLoot=report.economy_only;
  const hidden=v=>v==='changes'&&(noLoot||!$('baseline').value.trim())||v==='tables'&&noLoot;
  activeView=hidden(next)?'overview':next;
+ if(activeView==='lab')showLab(labData,report);
  for(const v of views){
   const button=$('tab'+v[0].toUpperCase()+v.slice(1));
   button.hidden=!!hidden(v);button.setAttribute('aria-pressed',String(v===activeView));
@@ -356,7 +401,7 @@ function renderReview(){
   card.append(make('h3',section.title));
   for(const line of section.lines)card.append(make('p',line));
   if(lead&&review.weight_locations.length)card.append(make('small',review.weight_locations.map(x=>(x.version==='current'?tr('After|После'):tr('Before|До'))+' '+(x.file?x.file+':'+x.line+' ':'')+x.pointer).join(' · ')));
-  if(section.hidden)card.append(make('small',tr('Hidden rows: |Скрыто строк: ')+section.hidden+tr(' · Export JSON for details',' · Подробности в экспорте JSON')));
+  if(section.hidden)card.append(make('small',tr('Hidden rows: |Скрыто строк: ')+section.hidden+tr(' · Export JSON for details| · Подробности в экспорте JSON')));
   if(lead){
    const c=report.changes[review.lead_index];
    if(c.metric==='probability'){
@@ -400,14 +445,14 @@ function renderFindings(){
   if(!info||!Array.isArray(info.notes))continue;
   const box=make('div',null,'alert info');box.append(make('b',tr(tag)+' · '+info.format));
   for(const note of info.notes)box.append(make('p',String(note)));
-  if(tag.startsWith('Current')&&info.format==='Space Station 14 · #41846'&&info.demo===true)box.append(make('p',tr('One bounty for 24 crayons. Three crates × eight crayons. Excludes transport, refunds and other sales.|Один заказ на 24 мелка. Три ящика по восемь мелков. Без перевозки, возвратов и других продаж.')));
+  if(tag.startsWith('Current')&&info.format==='Synthetic delivery'&&info.demo===true)box.append(make('p',tr('Five timber bundles become one bridge. The new payout just covers costs.|Пять связок дерева на один мост. Новая выплата только покрывает расходы.')));
   $('alerts').append(box);
  }
  const titles={TRADE_GAIN:'Profitable trade|Прибыльная сделка',POSITIVE_RETURN:'Positive average resale after opening cost|Продажа в среднем окупает открытие',NO_DROP:'No drop from selected roots|Не выпадает из заданных таблиц',CYCLE:'Recursive table|Цикл в таблицах',MISSING_PRICE:'Missing prices|Отсутствуют цены',MISSING_SELL:'Incomplete resale data|Не все цены продажи известны',NEW_TABLE:'Added table|Новая таблица',REMOVED_TABLE:'Removed table|Удалённая таблица',
  PROCESS_TRADE_GAIN:'Profitable process|Прибыльный процесс',EXTENDED_TRADE_GAIN:'Profitable acquisition path|Прибыльный путь получения',
  UNREACHABLE_ITEM:'Unreachable in modeled sources|Недоступен в модели',REACHABILITY_UNVERIFIABLE:'Reachability unverified|Доступность не проверена',
  UNKNOWN_FLOW_RATE:'Unknown flow rate|Неизвестна частота потока',REPEATABLE_GAIN:'Repeatable positive cycle|Повторяемый прибыльный цикл',
- CYCLE_SEARCH_TRUNCATED:'Cycle search bounded|Поиск циклов ограничен',ACQUISITION_LOST:'Acquisition path lost|Потерян путь получения',
+ CYCLE_SEARCH_TRUNCATED:'Cycle search bounded|Поиск циклов ограничен',ACQUISITION_GAINED:'New acquisition path|Появился путь получения',ACQUISITION_LOST:'Acquisition path lost|Потерян путь получения',
  POLICY_VIOLATION:'Balance rule violated|Нарушено правило баланса',POLICY_UNVERIFIABLE:'Rule cannot be verified|Правило не удалось проверить',
  POLICY_FORBIDDEN_FINDING:'Forbidden finding|Запрещённое замечание',ECONOMY_COMPARISON_UNVERIFIABLE:'Currencies not comparable|Несопоставимые валюты'};
  const q=$('findSearch').value.trim().toLowerCase();
@@ -450,6 +495,11 @@ function renderEconomy(){
  if(report.policies?.complete===false)$('policyStatus').textContent+=tr(' · Incomplete checks| · Проверка неполная');
  grid('policyRows',['Rule|Правило','Metric|Показатель','Value|Значение','Result|Результат'],(report.policies?.rules||[]).filter(r=>matches(r,q)||!!q&&r.currency?.toLowerCase().includes(q)),r=>({flagged:r.result!=='pass',cells:[r.id,r.metric,num(r.value),r.result]}));
 }
+function acceptReport(current,baseline,result){
+ stopTimeline();
+ labData={current,baseline};report=result;
+ statusLabel();clearFilters();activeView='overview';render();
+}
 function run(){
  if($('run').disabled)return;statusLabel();
  $('error').textContent='';
@@ -468,14 +518,12 @@ function run(){
   const baseline=$('baseline').value.trim()?parse('baseline'):null;
   if($('baseline').value.trim() && baseline===null)throw Error('baseline');
   const current=parse('current');if($('policy').value.trim())current.policies=parseLootJSON($('policy').value);
-  report=auditEconomy(current,baseline,$('threshold').valueAsNumber,$('policy').value.trim()?policySource:undefined);
-  statusLabel();clearFilters();activeView='overview';
-  render();
+  acceptReport(current,baseline,auditEconomy(current,baseline,$('threshold').valueAsNumber,$('policy').value.trim()?policySource:undefined));
  }catch(e){invalidate();$('error').textContent=tr('Check data · |Проверь данные · ')+e.message}
 }
 async function openWorkspace(files,folder=false){
  if(!files.length)return;
- if(dirty&&!confirm(tr('Replace both snapshots and policy?|Заменить оба снимка и правила?')))return;
+ if((dirty||($('currentFile').dataset.demo!=='1'&&report))&&!confirm(tr('Replace both snapshots and policy?|Заменить оба снимка и правила?')))return;
  const saved=['baseline','current'].map(id=>({
   id,value:$(id).value,mode:$(id+'Mode').value,label:$(id+'File').textContent,demo:$(id+'File').dataset.demo
  }));
@@ -522,18 +570,25 @@ if(typeof window!=='undefined'){
   if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();run();}
  });
 }
+function potionDemo(weight){
+ return {items:[{id:'Sword',sell:120},{id:'Potion',sell:10}],tables:[{id:'Forest',entries:[{item:'Sword',weight},{item:'Potion',weight:40,count:2}]}]};
+}
 function cargoDemo(reward){
- return {economy_only:true,items:[{id:'CrateFunArtSupplies',buy:500},{id:'BountyCrayon payout',sell:reward}],
-  economy:{base_currency:'cargo',processes:[{id:'BountyCrayon',inputs:{CrateFunArtSupplies:3},outputs:{'BountyCrayon payout':1},repeatable:false}]},
-  import_info:{format:'Space Station 14 · #41846',notes:[],demo:true}}
+ return {economy_only:true,items:[{id:'Timber',buy:140},{id:'Bridge payout',sell:reward}],
+  economy:{base_currency:'cargo',processes:[{id:'Bridge',inputs:{Timber:5},outputs:{'Bridge payout':1},repeatable:false}]},
+  import_info:{format:'Synthetic delivery',notes:[],demo:true}}
 }
 function demo(useImpact=false){
- if(dirty&&!confirm(tr('Replace edited data?|Заменить введённые данные?')))return;
+ if((dirty||($('currentFile').dataset.demo!=='1'&&report))&&!confirm(tr('Replace edited data?|Заменить введённые данные?')))return;
  for(const [i,id] of ['baseline','current'].entries()){
   $(id+'Mode').value='lootlint';$(id+'Mode').onchange();$(id+'Roots').value='';$(id+'Targets').value='';
-  $(id).value=JSON.stringify(useImpact==='cargo'?cargoDemo(i?1500:4000):useImpact?[impactDemoBefore,impactDemoAfter][i]:examples[i],null,2);$(id+'File').textContent=i?'after.json':'before.json';$(id+'File').dataset.demo='1';
+  $(id).value=JSON.stringify(useImpact==='potion'?potionDemo(i?15:10):useImpact==='cargo'?cargoDemo(i?700:3200):useImpact?[impactDemoBefore,impactDemoAfter][i]:examples[i],null,2);$(id+'File').textContent=i?'after.json':'before.json';$(id+'File').dataset.demo='1';
  }
- policySource='external';$('policy').value='';$('only').checked=false;$('indirectOnly').checked=$('derivedEconomy').checked=false;dirty=false;$('threshold').value=20;run()
+ policySource='external';$('policy').value='';$('only').checked=false;$('indirectOnly').checked=$('derivedEconomy').checked=false;dirty=false;$('threshold').value=20;run();
+ if(useImpact==='potion'&&report){
+  $('search').value='Potion';diff();switchView('changes');
+  $('report').scrollIntoView?.({block:'start'});
+ }
 }
 function translate(){
  statusLabel();
@@ -552,6 +607,6 @@ function downloadJSON(name,data){
 $('export').onclick=()=>downloadJSON('lootlint-audit.json',report);
 $('saveBefore').onclick=()=>downloadJSON('before.json',impactDemoBefore);
 $('saveAfter').onclick=()=>downloadJSON('after.json',impactDemoAfter);
-$('demoCargo').onclick=()=>demo('cargo');$('demo').onclick=()=>demo(false);$('demoImpact').onclick=()=>demo(true);$('policy').oninput=()=>{policySource='external';invalidate()};$('run').onclick=run;translate();demo(true);
+$('potion').onclick=()=>demo('potion');$('demoCargo').onclick=()=>demo('cargo');$('demo').onclick=()=>demo(false);$('demoImpact').onclick=()=>demo(true);$('policy').oninput=()=>{policySource='external';invalidate()};$('run').onclick=run;translate();demo(true);
 </script>
 <script src="wizard.js"></script></html>

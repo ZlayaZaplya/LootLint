@@ -1,4 +1,4 @@
-/* LootLint 1.0.0. Shared by the browser and the Node.js audit command. */
+/* LootLint 1.1.0. Shared by the browser and the Node.js audit command. */
 'use strict';
 function auditEconomy(project, baseline = null, threshold = 20, policySource) {
   const valid = value => typeof value === 'string' && value.trim() === value && value.length > 0;
@@ -82,6 +82,7 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
     requireField(Array.isArray(roots) && (only||roots.length) && roots.every(id=>tables.has(id)),'roots');
     const memo=new Map(), stack=[], active=new Set(), broken=new Set();
     const rangeCache=new Map();
+    let remainingTerms=25000000;
     function visit(id) {
       if (memo.has(id)) return memo.get(id);
       if (broken.has(id)) return null;
@@ -113,6 +114,8 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
         const wide=hi-lo>=16;
         const key=wide?p+'/'+lo+'/'+hi:null;
         if(wide&&rangeCache.has(key))return rangeCache.get(key);
+        remainingTerms-=hi-lo+1;
+        requireField(remainingTerms>=0,'count ranges exceed 25 million terms · '+id);
         const log=Math.log1p(-p);
         let total=0;
         for(let i=lo;i<=hi;i++)total+=-Math.expm1(i*log);
@@ -150,9 +153,16 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
       const rewards=[...d.entries()].filter(([key])=>typeof key==='string').map(([,row])=>row);
       const targetRows=[...targetKeys].map(([id,key])=>({target:id,probability:d.get(key)?.probability??0,expected_units:d.get(key)?.expected_units??0}));
       const missing=rewards.filter(r=>items.get(r.item).price===undefined).map(r=>r.item);
-      const value=missing.length?null:rewards.reduce((s,r)=>s+r.expected_units*items.get(r.item).price,0);
+      function valuation(field){
+        return rewards.reduce((sum,row)=>{
+          const price=items.get(row.item)[field],value=row.expected_units*price;
+          requireField(price===0||value>0,'numeric range · '+id+' · '+field);
+          return sum+value;
+        },0);
+      }
+      const value=missing.length?null:valuation('price');
       const resale=rewards.some(r=>items.get(r.item).sell===undefined)?null:
-        rewards.reduce((s,r)=>s+r.expected_units*items.get(r.item).sell,0);
+        valuation('sell');
       const net=t.cost===undefined || resale===null?null:resale-t.cost;
       requireField([value,resale,net].every(n=>n===null||Number.isFinite(n)), "numeric range · "+id);
       rows.push({id,expected_value:value,opening_cost:t.cost??null,expected_resale:resale,net,rewards,...(targets.size?{targets:targetRows}:{})});
@@ -177,6 +187,9 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
       costs.set(id,item.buy); plans.set(id,[{buy:id,count:1}]);
     }
     for (const [id,r] of recipes) {
+      requireField(r.repeatable===undefined||r.repeatable===true,'recipes.'+id+'.repeatable · use economy.processes for one-off actions');
+      for(const field of ['output_count','outputCount','count','quantity','outputs','probability','currency_delta','runs_per_day'])
+        requireField(!(field in r),'recipes.'+id+'.'+field+' unsupported · expected one deterministic output');
       requireField(items.has(r.output) && object(r.inputs) && Object.keys(r.inputs).length,'recipes.'+id);
       requireField(r.fee===undefined || money(r.fee),'recipes.'+id+'.fee');
       for (const [item,count] of Object.entries(r.inputs))
@@ -264,11 +277,28 @@ function auditEconomy(project, baseline = null, threshold = 20, policySource) {
   findings.push(...policy.findings);
   const recommendations=typeof module!=='undefined'?require('./recommendations.js'):addLootRecommendations;
   recommendations(findings,impactGroups,changes,economicDiff.changes);
-  const report={version:'1.0.0',threshold,findings,tables:current.rows,invalid_tables:[...current.broken],changes,side_effects:sideEffects,impact_groups:impactGroups,economy:economic.report,economy_changes:economicDiff.changes,economy_side_effects:economicDiff.side_effects,policies:policy.report, ...(project.import_info?{import_info:project.import_info}:{}), ...(baseline?.import_info?{baseline_import_info:baseline.import_info}:{})};
+  const report={version:'1.1.0',threshold,findings,tables:current.rows,invalid_tables:[...current.broken],changes,side_effects:sideEffects,impact_groups:impactGroups,economy:economic.report,economy_changes:economicDiff.changes,economy_side_effects:economicDiff.side_effects,policies:policy.report, ...(project.import_info?{import_info:project.import_info}:{}), ...(baseline?.import_info?{baseline_import_info:baseline.import_info}:{})};
   report.policy_source=policySource??(project.policies===undefined?'none':'project');
   if(project.economy_only)report.economy_only=true;
   const review=typeof module!=='undefined'?require('./review.js'):buildLootReview;
-  report.review=review(report,project,baseline,snapshot,previous);
+  report.review=review(report,project,baseline,snapshot,previous,before?.rows,previousEconomic?.report);
+  if(before&&typeof document!=="undefined")Object.defineProperty(report,"baselineRows",{value:before.rows});
+  report.coverage=lootCoverage(project,report);
   return report;
 }
 if (typeof module!=='undefined') module.exports=auditEconomy;
+
+// Each denominator is local to its metric. Missing optional data is never a zero price.
+function lootCoverage(project,report){
+ const group=(rows,known)=>{
+  const missing=rows.filter(x=>!known(x)).map(x=>x.id);
+  return {known:rows.length-missing.length,total:rows.length,missing};
+ };
+ const tables=report.tables.concat(report.invalid_tables.map(id=>({id})));
+ return {
+  price:group(project.items,x=>x.price!=null),sell:group(project.items,x=>x.sell!=null),
+  buy:group(project.items,x=>x.buy!=null),expected_value:group(tables,x=>x.expected_value!=null),
+  profit:group(report.economy?.processes||[],x=>x.profit!=null),
+  flow:group((report.economy?.currencies||[]).map(x=>({...x,id:x.currency})),x=>x.complete)
+ };
+}

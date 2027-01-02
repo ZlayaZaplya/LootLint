@@ -1,6 +1,6 @@
-/* Shared 1.0.0 review. Presentation is derived after all blocking decisions. */
+/* Shared 1.1.0 review. Presentation is derived after all blocking decisions. */
 'use strict';
-function buildLootReview(r,project,baseline,snapshot,previous){
+function buildLootReview(r,project,baseline,snapshot,previous,priorTables,priorEconomy){
   const key=JSON.stringify, table=r.changes, economy=r.economy_changes;
   const objects=new Set(),derived=new Set();
   for(const rows of [table,economy])for(const c of rows){
@@ -24,12 +24,23 @@ function buildLootReview(r,project,baseline,snapshot,previous){
     const id=f=>key([f.code,f.target,f.currency,f.sequence?.map(s=>[s.kind,s.id]).sort()]);
     const index=rows=>new Map(rows.map(f=>[id(f),{code:f.code,target:f.target,...(f.currency?{currency:f.currency}:{})}]));
     const now=index(snapshot),old=index(previous);
-    function uncertain(rows,p){
+    function uncertain(rows,p,tables,eco){
+      const byID=rows=>new Map(rows.map(x=>[x.id,x]));
+      const catalog=byID(p.items),pools=byID(tables),processes=byID(eco.processes);
+      const costs=new Set(eco.acquisition_costs.map(x=>x.item));
+      const currencyChange=r.economy.base_currency!==priorEconomy.base_currency;
+      function missing(f){
+        if(f.code==='POSITIVE_RETURN')return pools.has(f.target)&&(currencyChange||pools.get(f.target).net==null);
+        if(f.code==='PROCESS_TRADE_GAIN')return processes.has(f.target)&&(currencyChange||processes.get(f.target).profit==null);
+        if(f.code==='TRADE_GAIN'||f.code==='EXTENDED_TRADE_GAIN')
+          return catalog.has(f.target)&&(currencyChange||catalog.get(f.target).sell==null||!costs.has(f.target));
+        return false;
+      }
       const codes=new Set(rows.map(f=>f.code));
-      return f=>codes.has('CYCLE')||f.code==='REPEATABLE_GAIN'&&(!p.economy||codes.has('CYCLE_SEARCH_TRUNCATED'))||
+      return f=>missing(f)||codes.has('CYCLE')||f.code==='REPEATABLE_GAIN'&&(!p.economy||codes.has('CYCLE_SEARCH_TRUNCATED'))||
         f.code==='UNREACHABLE_ITEM'&&(!p.economy||p.economy.check_reachability===false||codes.has('REACHABILITY_UNVERIFIABLE'));
     }
-    const oldGap=uncertain(previous,baseline),newGap=uncertain(snapshot,project);
+    const oldGap=uncertain(previous,baseline,priorTables,priorEconomy),newGap=uncertain(snapshot,project,r.tables,r.economy);
     for(const [k,f] of now)history[old.has(k)?'persistent':oldGap(f)?'uncertain':'introduced'].push(f);
     for(const [k,f] of old)if(!now.has(k))history[newGap(f)?'uncertain':'resolved'].push(f);
     // Only absolute bounds can be checked on a single earlier snapshot.
@@ -100,6 +111,7 @@ function buildLootReview(r,project,baseline,snapshot,previous){
     const name=c=>[c.table??c.scope,c.item??c.target].filter(x=>x!=null).join(' / ');
     function change(c){
       const p=c.probability_effect;
+      if(c.metric==='reachable'&&c.after===1)return c.target+t(' · unreachable → reachable in model',' · недоступен → доступен в модели');
       if(c.metric==='reachable')return c.target+t(' · reachable → unreachable in model',' · доступен → недоступен в модели');
       const exact=fmt(c.before,c.metric)===fmt(c.after,c.metric)&&c.before!==c.after;
       return name(c)+' · '+(p?t('chance of at least one','шанс хотя бы одного выпадения'):c.metric==='expected_units'?t('expected units','ожидаемое количество'):metricName(c.metric))+

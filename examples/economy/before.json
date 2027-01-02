@@ -1,0 +1,28 @@
+{
+  "economy_only": true,
+  "items": [
+    {
+      "id": "Wood",
+      "buy": 10
+    },
+    {
+      "id": "Plank",
+      "sell": 16
+    }
+  ],
+  "economy": {
+    "base_currency": "credits",
+    "processes": [
+      {
+        "id": "delivery",
+        "inputs": {
+          "Wood": 2
+        },
+        "outputs": {
+          "Plank": 1
+        },
+        "repeatable": false
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-/* LootLint 1.0.0. Strict Cataclysm: Bright Nights item group adapter.
+/* LootLint 1.1.0. Strict Cataclysm: Bright Nights item group adapter.
  * Calculates base item IDs produced by the selected group create() paths,
  * not item transforms, container contents, loaded charges or map-spawn gates.
  */

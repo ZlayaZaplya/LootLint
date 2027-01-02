@@ -1,6 +1,6 @@
 # Browser simulator
 
-Open index.html from the extracted archive in a modern browser. The page has no external dependencies. It starts with a fictional five-item chest worth 59.6 per draw on average. Use the language switch to change between English and Russian.
+Open simulator.html from the extracted archive in a modern browser. The page has no external dependencies. It starts with a fictional five-item chest worth 59.6 per draw on average. Use the language switch to change between English and Russian.
 
 ## Data
 
@@ -16,7 +16,7 @@ Each opening selects one entry with replacement. A simulation runs on the select
 
 ## Hosting
 
-For GitHub Pages select Settings → Pages → Deploy from a branch → main → /docs, then save. The site entry point is index.html and all assets are inline. This step is separate from uploading the source.
+For GitHub Pages select Settings → Pages → Deploy from a branch → main → /docs, then save. The entry point is index.html. The flat simulator is at simulator.html. This step is separate from uploading the source.
 
 ## Tests
 

@@ -1,11 +1,12 @@
-/* LootLint 1.0.0: documented, deterministic interchange imports. */
+/* LootLint 1.1.0: documented, deterministic interchange imports. */
 'use strict';
   function csv(raw,name,delimiter=','){
     const err=(where,msg)=>{throw Error('Import · '+where+': '+msg);};
     raw=raw.replace(/^\uFEFF/,'');
+    if(raw.includes('\uFFFD'))err(name,'Use UTF-8 without replacement characters');
     const rows=[];let row=[],cell='',state='start';
-    function field(){row.push(cell);cell='';state='start';}
-    function line(){field();if(row.some(v=>v!==''))rows.push(row);row=[];}
+    let cells=0;function field(){if(++cells>1000000)err(name,'CSV exceeds 1000000 cells');row.push(cell);cell='';state='start';}
+    function line(){field();if(row.length>1||row[0]!=='')rows.push(row);row=[];}
     for(let i=0;i<raw.length;i++){
       const c=raw[i];
       if(state==='quote'){
@@ -42,7 +43,7 @@ function importProjectFiles(files) {
     // No implicit zero, hex, Infinity, NaN, or locale-dependent parsing.
     if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))err(where,'invalid decimal number');
     const n=Number(s);
-    if(!Number.isFinite(n)||(integer&&!Number.isSafeInteger(n)))err(where,'invalid numeric range');
+    if(!Number.isFinite(n)||(n===0&&/[1-9]/.test(s.split(/e/i)[0]))||(integer&&!Number.isSafeInteger(n)))err(where,'invalid numeric range');
     return n;
   }
   const parse=(f)=>{try{return parseLootJSON(f.text.replace(/^\uFEFF/,''));}catch(e){err(f.name,e.message);}};
@@ -128,6 +129,7 @@ if(typeof module!=='undefined')module.exports=importProjectFiles;
 // Scan valid JSON tokens before using the parsed result. Decoding each key
 // catches equivalent escape spellings. Repeated // annotation keys are metadata.
 function parseLootJSON(text,file){
+  if(text.includes('\uFFFD'))throw Error('Use UTF-8 without replacement characters');
   const data=JSON.parse(text),stack=[];
   let line=1,offset=0;
   // Follow the validated text, counting only real array separators and object keys.
@@ -135,9 +137,20 @@ function parseLootJSON(text,file){
   // back to line numbers in a different source format.
   const locations=new Map();
   const locate=file&&Array.isArray(data?.tables)&&!data.import_info;
-  for(const token of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{},\[\]]/g)){
+  for(const token of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?|[{},\[\]]/g)){
+    if(stack.length>256)throw Error('JSON nesting exceeds 256');
     const part=token[0];
-    if(part==='{'||part==='[')stack.push({keys:new Set(),index:part==='['?0:null});
+    if(/^[-0-9]/.test(part)){
+      const value=Number(part);
+      if(Number.isInteger(value)&&value!==0){
+        const [base,exp='0']=part.split(/e/i);
+        const places=(base.split('.')[1]||'').length-Number(exp);
+        if(places>0&&/[1-9]/.test(base.replace('.','').slice(-places)))throw Error('Fraction rounded to integer at offset '+token.index);
+      }
+      if(!Number.isFinite(value)||(value===0&&/[1-9]/.test(part.split(/e/i)[0])))
+        throw Error('JSON number out of range at offset '+token.index);
+    }
+    else if(part==='{'||part==='[')stack.push({keys:new Set(),index:part==='['?0:null});
     else if(part==='}'||part===']')stack.pop();
     else if(part===','){if(stack.at(-1).index!==null)stack.at(-1).index++;}
     else if(part.endsWith(':')){

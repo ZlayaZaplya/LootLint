@@ -16,12 +16,18 @@ const lootWizard=(()=>{
  function read(raw,name,sep='auto'){
   raw=raw.replace(/^\uFEFF/,'');
   if(raw.includes('\uFFFD'))fail('Use UTF-8','Сохраните файл в UTF-8');
+  if(raw.length>5000000||new TextEncoder().encode(raw).length>5000000)fail('File exceeds 5 MB','Файл больше 5 МБ');
   let data;
   if(/\.json$/i.test(name)){
    const rows=importer.parseJSON(raw);
    if(!Array.isArray(rows)||rows.some(r=>!r||typeof r!=='object'||Array.isArray(r)||Object.values(r).some(v=>v!==null&&typeof v==='object')))
     fail('Expected an array of flat objects','Нужен массив плоских объектов');
-   data={header:[...new Set(rows.flatMap(Object.keys))],rows};
+   const columns=new Set();
+   for(const row of rows)for(const key of Object.keys(row)){
+    columns.add(key);
+    if(columns.size>150)fail('Over 150 columns','Больше 150 столбцов');
+   }
+   data={header:[...columns],rows};
   }else{
    if(sep==='auto'){
     const first=raw.split(/\r?\n/,1)[0].replace(/"(?:[^"]|"")*"/g,'');
@@ -33,6 +39,8 @@ const lootWizard=(()=>{
   }
   if(!data.rows.length||data.header.some(k=>!k.trim())||data.header.length>150||data.rows.length>50000)
    fail('Use 1–50000 rows and up to 150 named columns','Нужны 1–50000 строк и до 150 именованных столбцов');
+  if(data.header.some(k=>k!==k.trim()||!norm(k)||/[\x00-\x1f]/.test(k))||new Set(data.header.map(norm)).size!==data.header.length)
+   fail('Ambiguous column names. Rename overlapping headers','Неоднозначные имена столбцов. Переименуйте совпадающие заголовки');
   return {...data,name};
  }
  function suggest(header){
@@ -49,7 +57,7 @@ const lootWizard=(()=>{
  }
  function convert(data,profile){
   const {map,mode}=profile;
-  if(profile.version!==1||!map||typeof map!=='object'||Array.isArray(map)||!['weight','fraction','percent'].includes(mode))
+  if(profile.version!==1||!map||typeof map!=='object'||Array.isArray(map)||!['weight','weight-disabled','fraction','percent'].includes(mode))
    fail('Choose a roll type','Выберите механику розыгрыша');
   if(!map.item||!map.odds)fail('Map item and odds','Укажите предмет и вес или шанс');
   const used=new Set();
@@ -58,12 +66,14 @@ const lootWizard=(()=>{
     fail('Missing or reused column · '+h,'Нет столбца или он назначен дважды · '+h);
    used.add(h);
   }
-  const items=new Map(),tables=new Map();
+  const items=new Map(),tables=new Map(),weighted=mode==='weight'||mode==='weight-disabled';
   for(const [i,row] of data.rows.entries()){
    const bad=(k,msg,ru)=>fail('Row '+(i+2)+' · '+map[k]+' · '+msg,'Строка '+(i+2)+' · '+map[k]+' · '+ru);
    function cell(k){
     const v=Object.hasOwn(map,k)&&Object.hasOwn(row,map[k])?row[map[k]]:null;
     if(typeof v==='boolean'||typeof v==='number'&&Math.abs(v)>Number.MAX_SAFE_INTEGER)bad(k,'Use text or a safe number','Нужен текст или число в точном диапазоне');
+    if((k==='item'||k==='table')&&typeof v==='string'&&v!==v.trim())
+     bad(k,'Remove padding from ID','Уберите пробелы по краям ID');
     return v==null?'':String(v).trim();
    }
    function number(k){
@@ -71,6 +81,11 @@ const lootWizard=(()=>{
     if(k==='odds'&&mode==='percent')s=s.replace(/%$/,'').trim();
     if(!/^\+?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(s))bad(k,'Expected a non-negative number','Нужно неотрицательное число');
     const n=Number(s.replace(',','.'));
+      if(Number.isInteger(n)&&n!==0){
+        const [base,exp='0']=s.replace(',','.').split(/e/i);
+        const places=(base.split('.')[1]||'').length-Number(exp);
+        if(places>0&&/[1-9]/.test(base.replace('.','').slice(-places)))bad(k,'Fraction rounded to integer','Дробь округляется до целого');
+      }
     if(!Number.isFinite(n)||n>Number.MAX_SAFE_INTEGER||(!n&&/[1-9]/.test(s.split(/e/i)[0])))bad(k,'Out of range','Вне диапазона');
     return n;
    }
@@ -83,10 +98,10 @@ const lootWizard=(()=>{
     item[k]=value;
    }
    items.set(id,item);
-   if(!tables.has(table))tables.set(table,{id:table,mode:mode==='weight'?'distribution':'collection',entries:[]});
+   if(!tables.has(table))tables.set(table,{id:table,mode:weighted?'distribution':'collection',entries:[]});
    const entry={item:id},n=number('odds');
-   if(mode==='weight'){
-    if(!n)bad('odds','Weight must exceed 0','Вес должен быть больше 0');
+   if(weighted){
+    if(!n&&mode==='weight')bad('odds','Weight must exceed 0. If zero means disabled, change roll type','Вес должен быть больше 0. Если ноль отключает награду, смените механику');
     entry.weight=n;
    }else{
     entry.probability=mode==='percent'?n/100:n;
@@ -96,8 +111,9 @@ const lootWizard=(()=>{
     entry.count=number('count');
     if(!Number.isSafeInteger(entry.count)||entry.count<1)bad('count','Use positive integers','Нужно целое число от 1');
    }
-   tables.get(table).entries.push(entry);
+   if(mode!=='weight-disabled'||n>0)tables.get(table).entries.push(entry);
   }
+  for(const t of tables.values())if(!t.entries.length)fail(t.id+' · Need at least one positive weight',t.id+' · Нужен хотя бы один положительный вес');
   return {items:[...items.values()],tables:[...tables.values()]};
  }
  return {keys,read,suggest,convert};
@@ -156,6 +172,14 @@ function initWizard(){
     try{return lootWizard.convert(f,p)}catch(e){throw Error(f.name+' · '+e.message)}
    });
    const summary=results.map((r,i)=>files[i].name+tr(' · Rows: | · Строк: ')+files[i].rows.length+tr(' · Items: | · Предметов: ')+r.items.length+tr(' · Tables: | · Таблиц: ')+r.tables.length);
+   if(p.mode==='weight-disabled')results.forEach((r,i)=>{
+    const skipped=files[i].rows.length-r.tables.reduce((n,t)=>n+t.entries.length,0);
+    summary.push(files[i].name+tr(' · Disabled rows excluded from draws, IDs retained · | · Строк исключено из розыгрыша, ID сохранены · ')+skipped);
+   });
+   for(const key of lootWizard.keys){
+    if(!p.map[key]&&files.some(f=>f.header.filter(h=>lootWizard.suggest([h]).map[key]).length>1))
+     summary.unshift(tr('Check ambiguous mapping · |Проверьте неоднозначное поле · ')+tr(labels[key]));
+   }
    if(!p.map.table)summary.push(tr('All rows use one table (default).|Все строки собраны в одну таблицу (default).'));
    if(results[1]){
     const ids=new Set(results[0].tables.map(t=>t.id));
@@ -228,17 +252,25 @@ function initWizard(){
   if(!ready)return;
   if((dirty||$('currentFile').dataset.demo!=='1'||$('policy').value)&&!confirm(tr('Replace both snapshots and clear policy?|Заменить оба снимка и очистить правила?')))return;
   try{
-   auditEconomy(ready[0],ready[1]||null,$('threshold').valueAsNumber);
+   const texts=ready.map(x=>JSON.stringify(x,null,2));
+   const [current,baseline=null]=texts.map((s,i)=>parseLootJSON(s,i?'before.json':'after.json'));
+   const result=auditEconomy(current,baseline,$('threshold').valueAsNumber);
    for(const [i,key] of ['current','baseline'].entries()){
     $(key+'Mode').value='lootlint';$(key+'Mode').onchange();
-    $(key).value=ready[i]?JSON.stringify(ready[i],null,2):'';
+    $(key).value=texts[i]||'';
     $(key+'File').textContent=ready[i]?(i?'before.json':'after.json'):'—';
     $(key+'File').dataset.demo='';
    }
-   $('policy').value='';policySource='external';dirty=false;run();
+   $('policy').value='';policySource='external';dirty=false;acceptReport(current,baseline,result);
    if(report){toggle(false);$('report').scrollIntoView({block:'start'})}
   }catch(e){error(e)}
  };
  const translateExisting=$('lang').onclick;
  $('lang').onclick=()=>{translateExisting();if(files.length&&ready)update()};
+}
+
+if(typeof document!=='undefined'&&typeof location!=='undefined'){
+ if(location.search==='?ru')$('lang').click();
+ if(location.hash==='#import')$('wOpen').click();
+ if(location.hash==='#potion')$('potion').click();
 }

@@ -21,13 +21,13 @@ test('hidden sibling weight change propagates across unchanged parent with overl
  assert.ok(r.impact_groups.some(x=>x.cause==='child'&&x.code==='WEIGHT_NORMALIZATION'&&x.affected_count>=2));
  assert.equal(row(r,'child','competitor').impact.kind,'direct');
 });
-test('pinned real PR weight structure: exactly 8 untouched rows increase by 65.6716%',()=>{
- const old=[100,60,20,30,30,100,50,60,40,25,40],now=[10,60,20,30,30,10,10,60,40,25,40];
+test('synthetic weight structure: 8 untouched rows increase',()=>{
+ const old=[12,4,5,6,7,10,9,8,3,2,1],now=[3,4,5,6,7,2,4,8,3,2,1];
  const project=weights=>({items:weights.map((_,i)=>({id:'reward'+i})),tables:[{id:'common',entries:weights.map((weight,i)=>({item:'reward'+i,weight}))}]});
  const r=audit(project(now),project(old));
  const hidden=r.side_effects.filter(x=>x.metric==='probability'&&x.table==='common'&&x.impact.kind==='indirect');
  assert.equal(hidden.length,8);
- for(const x of hidden){near(x.percent,(555/335-1)*100);const reason=x.impact.reasons[0];assert.equal(reason.before_total_weight,555);assert.equal(reason.after_total_weight,335);assert.equal(reason.changed_sibling_count,3);}
+ for(const x of hidden){near(x.percent,(67/45-1)*100);const reason=x.impact.reasons[0];assert.equal(reason.before_total_weight,67);assert.equal(reason.after_total_weight,45);assert.equal(reason.changed_sibling_count,3);}
 });
 test('proportional scaling and reorder do not invent effects; unresolved group fails closed',()=>{
  const p=deep('before'),q=copy(p);

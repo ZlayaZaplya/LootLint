@@ -6,7 +6,7 @@ The browser runs the comparison locally. **Overview** lists consequences. Select
 
 ## Pick one input layout
 
-1. Two native snapshots called before.json and after.json, optionally with a separate policies.json. File order does not matter. Try examples/deep or examples/field/models/ss14.
+1. Two native snapshots called before.json and after.json, optionally with a separate policies.json. File order does not matter. Try examples/deep or examples/economy.
 2. A before directory and an after directory. Each contains a project.json or [standard split exports](interchange.md). A native before.json with a split after directory also works. A root policies.json overrides rules in the current snapshot.
 3. A dedicated directory with a lootlint.json filename map. See [the working example](../examples/workspace/lootlint.json).
 
@@ -36,7 +36,7 @@ node tools/LootLint/audit.cjs --workspace balance/compare --markdown > balance-r
 From the LootLint checkout itself run these examples. The first exits 0. The second deliberately exits 1. A missing input or invalid file returns 2.
 
 ```sh
-node audit.cjs --workspace examples/field/models/ss14
+node audit.cjs --workspace examples/economy
 node audit.cjs --workspace examples/workspace --markdown
 ```
 

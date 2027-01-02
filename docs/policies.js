@@ -1,4 +1,4 @@
-/* LootLint 1.0.0: explicit, auditable balance constraints. */
+/* LootLint 1.1.0: explicit, auditable balance constraints. */
 'use strict';
 function evaluateLootPolicies(project,baseline,rows,beforeRows,economy,previousEconomy,findings,sideEffects,economicSideEffects){
   if(project.policies===undefined)return {findings:[],report:null};
@@ -12,7 +12,7 @@ function evaluateLootPolicies(project,baseline,rows,beforeRows,economy,previousE
   const severity=p.severity??'error';
   require(['error','warning'].includes(severity),'severity');
   const result=[],issue=(code,target,message,details={},level=severity)=>result.push({level,code,target,message,...details});
-  const codes=new Set(['CYCLE','MISSING_PRICE','MISSING_SELL','POSITIVE_RETURN','NO_DROP','TRADE_GAIN','REMOVED_TABLE','NEW_TABLE','SHIFT','PROCESS_TRADE_GAIN','EXTENDED_TRADE_GAIN','UNREACHABLE_ITEM','REACHABILITY_UNVERIFIABLE','UNKNOWN_FLOW_RATE','REPEATABLE_GAIN','CYCLE_SEARCH_TRUNCATED','ECONOMY_SHIFT','ACQUISITION_LOST','ECONOMY_COMPARISON_UNVERIFIABLE']);
+  const codes=new Set(['CYCLE','MISSING_PRICE','MISSING_SELL','POSITIVE_RETURN','NO_DROP','TRADE_GAIN','REMOVED_TABLE','NEW_TABLE','SHIFT','PROCESS_TRADE_GAIN','EXTENDED_TRADE_GAIN','UNREACHABLE_ITEM','REACHABILITY_UNVERIFIABLE','UNKNOWN_FLOW_RATE','REPEATABLE_GAIN','CYCLE_SEARCH_TRUNCATED','ECONOMY_SHIFT','ACQUISITION_LOST','ACQUISITION_GAINED','ECONOMY_COMPARISON_UNVERIFIABLE']);
   const forbid=p.forbid===undefined?[]:p.forbid;
   require(Array.isArray(forbid)&&new Set(forbid).size===forbid.length&&forbid.every(x=>codes.has(x)),'forbid codes');
   for(const f of findings)if(forbid.includes(f.code))issue('POLICY_FORBIDDEN_FINDING',f.target,'Forbidden finding '+f.code,{finding_code:f.code});
@@ -22,9 +22,11 @@ function evaluateLootPolicies(project,baseline,rows,beforeRows,economy,previousE
   const metrics={table:tableMetrics,item:['acquisition_cost','reachable'],process:['input_cost','resale','profit'],currency:['net_per_day','sources_per_day','sinks_per_day']};
   const bounds=['min','max','max_delta_pct','max_delta_abs'];
   const ruleKeys=['id','scope','target','item','target_set','metric','severity',...bounds];
-  const knownItems=new Set([...(project.items||[]),...(baseline?.items||[])].map(i=>i.id));
+  const catalog=p=>new Set((p?.items||[]).map(i=>i.id));
+  const currentItems=catalog(project),priorItems=catalog(baseline);
   const select=(rule,r,eco)=>{
     if(!r||!eco)return null;
+    const knownItems=r===rows?currentItems:priorItems;
     if(rule.scope==='table'){
       const t=r.find(x=>x.id===rule.target);
       if(!t)return null;

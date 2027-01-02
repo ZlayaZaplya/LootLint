@@ -34,7 +34,7 @@ test('CLI and CI match for success, blocking policy, overrides and input errors'
   const report=path.join(dir,'r.json'),output=path.join(dir,'outputs'),summary=path.join(dir,'summary');
   const env={...process.env,LOOTLINT_FORMAT:'workspace',LOOTLINT_BASELINE:'',LOOTLINT_REPORT:report,LOOTLINT_FAIL_ON_WARNING:'false',GITHUB_OUTPUT:output,GITHUB_STEP_SUMMARY:summary};
   const override=path.join(dir,'override.json');fs.writeFileSync(override,'{}');
-  for(const [input,status,origin] of [['examples/field/models/ss14',0,'none'],['examples/deep',1,'workspace'],['examples/deep',0,'external'],['examples/workspace',1,'workspace'],['examples/interchange',2,'none']]){
+  for(const [input,status,origin] of [['examples/economy',0,'none'],['examples/deep',1,'workspace'],['examples/deep',0,'external'],['examples/workspace',1,'workspace'],['examples/interchange',2,'none']]){
    fs.writeFileSync(output,'');fs.writeFileSync(summary,'');
    const policy=origin==='external'?override:'';
    const a=cli(input,...(policy?['--policy',policy]:[]));

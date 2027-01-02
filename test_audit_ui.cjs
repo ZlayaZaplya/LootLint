@@ -32,7 +32,7 @@ function app(bundle,web=false){
  const ctx=vm.createContext({...apis,document,Option:function(text,value){return new Node('option',text,value)},confirm:()=>true});
  if(bundle){for(const [,script] of bundle.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(script,ctx);}
  else {
- for(const p of ['docs/impact.js','docs/economy.js','docs/policies.js','docs/recommendations.js','docs/importers.js','docs/review.js','docs/audit.js','docs/cataclysm.js'])vm.runInContext(fs.readFileSync(p,'utf8'),ctx);
+ for(const p of ['docs/lab.js','docs/impact.js','docs/economy.js','docs/policies.js','docs/recommendations.js','docs/importers.js','docs/review.js','docs/audit.js','docs/cataclysm.js'])vm.runInContext(fs.readFileSync(p,'utf8'),ctx);
  vm.runInContext(html.split('<script>')[1].split('</script>')[0],ctx);
  }
  const get=id=>document.getElementById(id);
@@ -44,7 +44,7 @@ test('audit UI imports Cataclysm file snapshots, shows exact target union and sw
  assert.equal(document.documentElement.lang,'en');assert.equal(get('report').hidden,false);
  for(const [id,file] of [['baseline','before'],['current','after']]){
   get(id+'Mode').value='cataclysm';get(id+'Mode').onchange();
-  get(id+'Roots').value='adult_bag,child_bag';get(id+'Targets').value='corrective=reading,bifocal';
+  get(id+'Roots').value='single_cache,double_cache';get(id+'Targets').value='tokens=blue_token,green_token';
   const pane=get('inputs').children[id==='baseline'?0:1], input=pane.children.find(n=>n.type==='file');
   assert.equal(input.multiple,true);
   // One snapshot split across two files; keep all definitions.
@@ -55,15 +55,15 @@ test('audit UI imports Cataclysm file snapshots, shows exact target union and sw
  }
  get('run').onclick();assert.equal(get('error').textContent,'');assert.equal(get('report').hidden,false);
  const r=JSON.parse(run('JSON.stringify(report)'));
- assert.ok(Math.abs(r.tables.find(t=>t.id==='child_bag').targets[0].probability-.0375)<1e-12);
- get('table').selectedIndex=r.tables.findIndex(t=>t.id==='child_bag');get('table').onchange();
+ assert.ok(Math.abs(r.tables.find(t=>t.id==='double_cache').targets[0].probability-.3)<1e-12);
+ get('table').selectedIndex=r.tables.findIndex(t=>t.id==='double_cache');get('table').onchange();
  const text=n=>[n.textContent,...n.children.map(text)].join(' ');
- assert.match(text(get('odds')),/Target: corrective.*3.75%/);
- assert.match(text(get('changes')),/Target: corrective/);
+ assert.match(text(get('odds')),/Target: tokens.*30%/);
+ assert.match(text(get('changes')),/Target: tokens/);
  get('lang').onclick();assert.equal(document.documentElement.lang,'ru');
  // Render repopulates the table selector; select child again.
- get('table').selectedIndex=r.tables.findIndex(t=>t.id==='child_bag');get('table').onchange();
- assert.match(text(get('odds')),/Цель: corrective/);
+ get('table').selectedIndex=r.tables.findIndex(t=>t.id==='double_cache');get('table').onchange();
+ assert.match(text(get('odds')),/Цель: tokens/);
 });
 test('invalid file cannot silently run stale snapshot; demo restores original mode',async()=>{
  const {get}=app();get('currentMode').value='cataclysm';get('currentMode').onchange();
@@ -101,7 +101,7 @@ test('standalone audit bundles every local dependency without network scripts',(
   const out=path.join(tmp,'audit.html');const result=spawnSync(process.execPath,['tools/build-standalone.cjs',out],{encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);const html=fs.readFileSync(out,'utf8');
   assert.ok(!/<script[^>]+src=/.test(html));const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length,10);for(const [,script] of scripts)new vm.Script(script);
+  assert.equal(scripts.length,11);for(const [,script] of scripts)new vm.Script(script);
   const ui=app(html);ui.get('demoImpact').onclick();
   assert.equal(ui.run('report.review.counts.violations'),5);
   ui.get('lang').onclick();assert.match(ui.get('review').children[0].children[1].textContent,/шанс хотя бы одного/);
@@ -214,4 +214,13 @@ test('unknown margins expose the missing price in both languages and search',()=
  get('lang').onclick();
  assert.match(run("marginText(gap)"),/Цена продажи.*ore/);
  assert.equal(run("marginText({profit:0})"),'0');
+});
+test('starter demo shows the indirect Potion change and respects cancellation',()=>{
+ const {get,run}=app();
+ get('potion').onclick();
+ assert.equal(run('activeView'),'changes');
+ assert.equal(run("report.changes.find(x=>x.item==='Potion'&&x.metric==='probability').impact.kind"),'indirect');
+ run("dirty=false;$('currentFile').dataset.demo='';confirm=()=>false");
+ get('demoCargo').onclick();
+ assert.equal(run("report.tables[0].id"),'Forest');
 });

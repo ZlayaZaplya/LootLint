@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "Gem",
+      "price": 100
+    }
+  ],
+  "tables": [
+    {
+      "id": "Cache",
+      "entries": [
+        {
+          "item": "Gem",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

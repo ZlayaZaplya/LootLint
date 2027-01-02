@@ -1,17 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-const fs = require('node:fs');
 const audit = require('./docs/audit.js');
 const args = process.argv.slice(2);
 const usage = 'node audit.cjs (current.json [baseline.json] | --workspace DIR) [--threshold 20] [--policy rules.json] [--fail-on-warning] [--markdown]';
-function read(path) {
-  return require('./docs/importers.js').parseJSON(fs.readFileSync(path,'utf8').replace(/^\uFEFF/,''),require('node:path').basename(path));
-}
+const {read}=require("./tools/input.cjs");
 try {
   const paths=[];
   let threshold=20, strict=false, markdown=false, workspace=false, policy;
   for(let i=0;i<args.length;i++){
-    if(args[i]==='--threshold') threshold=Number(args[++i]);
+    if(args[i]==='--threshold') threshold=require('./tools/threshold.cjs')(args[++i]);
     else if(args[i]==='--policy'){if(!args[i+1]||args[i+1].startsWith('-'))throw Error(usage);policy=read(args[++i]);}
     else if(args[i]==='--workspace') workspace=true;
     else if(args[i]==='--markdown') markdown=true;

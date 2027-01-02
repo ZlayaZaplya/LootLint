@@ -22,8 +22,8 @@ test('CI strict warnings fail with complete report and summary',()=>{
 });
 test('CI supports direct real-format import and target-set comparison',()=>{
  const r=run({format:'cataclysm-bn',current:'examples/cataclysm/after.json',baseline:'examples/cataclysm/before.json',
- extra:{LOOTLINT_ROOTS:'child_bag',LOOTLINT_TARGETS:'corrective=reading,bifocal'}});
- assert.equal(r.status,0,r.stderr);assert.match(r.summary,/corrective/);assert.match(r.summary,/3.75%/);assert.ok(r.report.import_info);
+ extra:{LOOTLINT_ROOTS:'double_cache',LOOTLINT_TARGETS:'tokens=blue_token,green_token'}});
+ assert.equal(r.status,0,r.stderr);assert.match(r.summary,/tokens/);assert.match(r.summary,/30%/);assert.ok(r.report.import_info);
 });
 test('invalid format or unsupported data fails closed with no full report',()=>{
  const r=run({format:'bad'});assert.equal(r.status,2);assert.equal(r.report,null);assert.match(r.output,/result=invalid/);assert.match(r.summary,/INPUT ERROR/);
@@ -61,4 +61,8 @@ test('duplicate gameplay keys fail both local runners before audit',()=>{
   }
   assert.equal(ci.report,null);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});
+test('invalid threshold cannot silently flag everything',()=>{
+ const r=run({extra:{LOOTLINT_THRESHOLD:' '}});
+ assert.equal(r.status,2);assert.equal(r.report,null);assert.match(r.output,/result=invalid/);
 });

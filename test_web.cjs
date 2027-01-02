@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync('docs/index.html','utf8');
+const html = fs.readFileSync('docs/simulator.html','utf8');
 const src = html.split('<script>')[1].split('</script>')[0];
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const items = read('examples/good/items.json');
@@ -99,4 +99,16 @@ test('missing prices, duplicate rewards and invalid sample data',()=>{
   assert.equal(run('current.rewards[0].expected_units'),2);
   const broken={items:read('examples/broken/items.json'),tables:read('examples/broken/tables.json')};
   assert.equal(run('analyze('+JSON.stringify(broken)+').errors.length'),5);
+});
+test('flat simulator refuses probability fields, nested references and independent mode',()=>{
+ const {run}=app();
+ for(const extra of [{probability:.1},{table:'other'}]){
+  const data={items,tables:structuredClone(tables)};
+  Object.assign(data.tables[0].entries[0],extra);
+  assert.throws(()=>run('parseFiles(['+JSON.stringify(data)+'])'));
+ }
+ assert.throws(()=>run('parseFiles([{items,tables:[{...tables[0],mode:"collection"}]}])'));
+});
+test('flat simulator rejects silently underflowing input',()=>{
+ assert.throws(()=>app().run('parseLootJSON("[1e-400]")'));
 });
